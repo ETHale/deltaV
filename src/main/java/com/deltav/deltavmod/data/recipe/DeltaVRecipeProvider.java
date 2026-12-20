@@ -5,7 +5,6 @@ import java.util.concurrent.CompletableFuture;
 import com.deltav.deltavmod.DeltaV;
 import com.deltav.deltavmod.block.ModBlocks;
 import com.deltav.deltavmod.item.ModItems;
-import com.deltav.deltavmod.recipe.AlloyFurnaceRecipe;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
@@ -18,8 +17,6 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.recipes.SingleItemRecipeBuilder;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
@@ -523,7 +520,17 @@ public class DeltaVRecipeProvider extends RecipeProvider{
             .save(this.output, "rubber_from_smelting_coagulated_latex");
         
 
-        // Alloy recipes
+        // Alloy furnace recipes
+        ShapedRecipeBuilder.shaped(this.registries.lookupOrThrow(Registries.ITEM), RecipeCategory.MISC, ModItems.ALLOY_FURNACE_ITEM, 1)
+            .pattern("CCC")
+            .pattern("CIC")
+            .pattern("BBB")
+            .define('C', Items.COBBLESTONE)
+            .define('I', Items.IRON_BLOCK)
+            .define('B', Items.BRICK)
+            .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT))
+            .save(this.output, "alloy_furnace_from_crafting");
+
         /* PLACEHOLDER FOR BRONZE RECIPE
         AlloyFurnaceRecipeBuilder.create(
             Ingredient.of(Items.COPPER_INGOT),
