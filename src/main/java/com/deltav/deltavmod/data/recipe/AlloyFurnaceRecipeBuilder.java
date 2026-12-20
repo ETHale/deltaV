@@ -16,17 +16,19 @@ public final class AlloyFurnaceRecipeBuilder {
     private final Ingredient input1;
     private final Ingredient input2;
     private final ItemStackTemplate result;
+    private final float experience;
 
-    private AlloyFurnaceRecipeBuilder(Ingredient input1, Ingredient input2, ItemStackTemplate result) {
+    private AlloyFurnaceRecipeBuilder(Ingredient input1, Ingredient input2, ItemStackTemplate result, float experience) {
         this.input1 = input1;
         this.input2 = input2;
         this.result = result;
+        this.experience = experience;
     }
 
     public static AlloyFurnaceRecipeBuilder create(
-        Ingredient input1, Ingredient input2, ItemStackTemplate result
+        Ingredient input1, Ingredient input2, ItemStackTemplate result, float experience
     ) {
-        return new AlloyFurnaceRecipeBuilder(input1, input2, result);
+        return new AlloyFurnaceRecipeBuilder(input1, input2, result, experience);
     }
 
     public void save(RecipeOutput output, String recipeId) {
@@ -37,7 +39,7 @@ public final class AlloyFurnaceRecipeBuilder {
 
         output.accept(
             recipeKey,
-            new AlloyFurnaceRecipe(input1, input2, result),
+            new AlloyFurnaceRecipe(input1, input2, result, experience),
             null
         );
     }

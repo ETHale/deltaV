@@ -2,8 +2,10 @@ package com.deltav.deltavmod.recipe;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -19,7 +21,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-public record AlloyFurnaceRecipe(Ingredient inputItem1, Ingredient inputItem2, ItemStackTemplate output) implements Recipe<AlloyFurnaceRecipeInput> {
+public record AlloyFurnaceRecipe(Ingredient inputItem1, Ingredient inputItem2, ItemStackTemplate output, float experience) implements Recipe<AlloyFurnaceRecipeInput> {
     // inputItem & output => read from JSON file
     // AlloyFurnaceRecipeInput => inventory of the block entity
 
@@ -83,7 +85,8 @@ public record AlloyFurnaceRecipe(Ingredient inputItem1, Ingredient inputItem2, I
     public static final MapCodec<AlloyFurnaceRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
         Ingredient.CODEC.fieldOf("input1").forGetter(AlloyFurnaceRecipe::inputItem1),
         Ingredient.CODEC.fieldOf("input2").forGetter(AlloyFurnaceRecipe::inputItem2),
-        ItemStackTemplate.CODEC.fieldOf("result").forGetter(AlloyFurnaceRecipe::output)
+        ItemStackTemplate.CODEC.fieldOf("result").forGetter(AlloyFurnaceRecipe::output),
+        Codec.FLOAT.fieldOf("experience").forGetter(AlloyFurnaceRecipe::experience)
     ).apply(inst, AlloyFurnaceRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, AlloyFurnaceRecipe> STREAM_CODEC = 
@@ -91,6 +94,7 @@ public record AlloyFurnaceRecipe(Ingredient inputItem1, Ingredient inputItem2, I
         Ingredient.CONTENTS_STREAM_CODEC, AlloyFurnaceRecipe::inputItem1, 
         Ingredient.CONTENTS_STREAM_CODEC, AlloyFurnaceRecipe::inputItem2,
         ItemStackTemplate.STREAM_CODEC, AlloyFurnaceRecipe::output,
+        ByteBufCodecs.FLOAT, AlloyFurnaceRecipe::experience,
         AlloyFurnaceRecipe::new);
 
 }

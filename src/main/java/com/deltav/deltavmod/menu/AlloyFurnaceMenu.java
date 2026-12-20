@@ -32,7 +32,19 @@ public class AlloyFurnaceMenu extends AbstractContainerMenu {
         addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, AlloyFurnaceBlockEntity.INPUT_SLOT_1, 37, 17)); // INPUT_SLOT_1
         addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, AlloyFurnaceBlockEntity.INPUT_SLOT_2, 55, 17)); // INPUT_SLOT_2
         addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, AlloyFurnaceBlockEntity.FUEL_SLOT, 46, 53)); // FUEL_SLOT
-        addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, AlloyFurnaceBlockEntity.OUTPUT_SLOT, 116, 35)); // OUTPUT_SLOT
+        addSlot(new ResourceHandlerSlot(
+            be.itemStackHandler,
+            be.itemStackHandler::set,
+            AlloyFurnaceBlockEntity.OUTPUT_SLOT,
+            116,
+            35
+        ) {
+            @Override
+            public void onTake(Player player, ItemStack stack) {
+                super.onTake(player, stack);
+                be.awardExperienceForClaimedOutput(player);
+            }
+        });
     }
 
     public int getScaledArrowProgress(int arrowWidth) {

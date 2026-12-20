@@ -1,23 +1,31 @@
 package com.deltav.deltavmod.block.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import com.deltav.deltavmod.block.custom.AlloyFurnaceBlock;
@@ -25,6 +33,7 @@ import com.deltav.deltavmod.menu.AlloyFurnaceMenu;
 import com.deltav.deltavmod.recipe.AlloyFurnaceRecipe;
 import com.deltav.deltavmod.recipe.AlloyFurnaceRecipeInput;
 import com.deltav.deltavmod.recipe.ModRecipes;
+import com.mojang.serialization.Codec;
 
 
 public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider {
@@ -40,6 +49,11 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
 
     private int cookingProgress = 0;
     private int burnTimeRemaining = 0;
+
+    private static final Codec<Map<ResourceKey<Recipe<?>>, Integer>> RECIPES_USED_CODEC = 
+        Codec.unboundedMap(ResourceKey.codec(Registries.RECIPE), Codec.INT);
+    
+    private final Map<ResourceKey<Recipe<?>>, Integer> recipesUsed = new HashMap<>();
 
     public final ContainerData menuData = new ContainerData() {
         @Override
@@ -134,7 +148,8 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         }
     }
 
-    private void craftRecipe(AlloyFurnaceRecipe recipe) {
+    private void craftRecipe(RecipeHolder<AlloyFurnaceRecipe> recipeHolder) {
+        AlloyFurnaceRecipe recipe = recipeHolder.value();
         AlloyFurnaceRecipeInput recipeInput = new AlloyFurnaceRecipeInput(
             getStackInSlot(INPUT_SLOT_1),
             getStackInSlot(INPUT_SLOT_2)
@@ -153,6 +168,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
             setItemStack(OUTPUT_SLOT, output);
         }
 
+        recipesUsed.merge(recipeHolder.id(), 1, Integer::sum);
         consumeOne(INPUT_SLOT_1);
         consumeOne(INPUT_SLOT_2);
     }
@@ -212,7 +228,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
             if (burnTimeRemaining > 0) {
                 cookingProgress++;
                 if (cookingProgress >= COOK_TIME_TICKS) {
-                    craftRecipe(recipeHolder.get().value());
+                    craftRecipe(recipeHolder.get());
                     cookingProgress = 0;
                 }
             } else {
@@ -239,6 +255,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         output.putInt("alloy_furnace_cooking_progress", cookingProgress);
         output.putInt("alloy_furnace_burn_time", burnTimeRemaining);
         output.putInt("alloy_furnace_burn_time_total", burnTimeTotal);
+        output.store("alloy_furnace_recipes_used", RECIPES_USED_CODEC, recipesUsed);
     }
 
     @Override
@@ -248,6 +265,111 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         cookingProgress = input.getIntOr("alloy_furnace_cooking_progress", 0);
         burnTimeRemaining = input.getIntOr("alloy_furnace_burn_time", 0);
         burnTimeTotal = input.getIntOr("alloy_furnace_burn_time_total", 0);
+        input.read("alloy_furnace_recipes_used", RECIPES_USED_CODEC).ifPresent(loaded -> {
+            recipesUsed.clear();
+            recipesUsed.putAll(loaded);
+        });
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
+        for (int slot = 0; slot < 4; slot++) {
+            ItemStack stack = getStackInSlot(slot);
+            if (!stack.isEmpty()) {
+                Block.popResource(serverLevel, pos, stack);
+            }
+        }
+
+        int xpToDrop = 0;
+        for (Map.Entry<ResourceKey<Recipe<?>>, Integer> entry : recipesUsed.entrySet()) {
+            Optional<RecipeHolder<?>> holder =
+                serverLevel.recipeAccess().byKey(entry.getKey());
+            if (holder.isEmpty() || !(holder.get().value() instanceof AlloyFurnaceRecipe recipe)) {
+                continue;
+            }
+        
+            int usesClaimed = entry.getValue();
+            if (usesClaimed > 0) {
+                float recipeXp = recipe.experience() * usesClaimed;
+
+                int wholeXp = (int) recipeXp;
+                if (serverLevel.getRandom().nextFloat() < recipeXp - wholeXp) {
+                    wholeXp++;
+                }
+                xpToDrop += wholeXp;
+            }
+            
+        }
+        
+        recipesUsed.clear();
+
+        if (xpToDrop > 0) {
+            ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos), xpToDrop);
+        }
+
+        setChanged();
+    }
+
+    public void awardExperienceForClaimedOutput(Player player) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
+        ItemStack remainingOutput = getStackInSlot(OUTPUT_SLOT);
+        int remainingItemsToKeep = remainingOutput.getCount();
+
+        Map<ResourceKey<Recipe<?>>, Integer> retainedRecipes = new HashMap<>();
+        int xpToDrop = 0;
+
+        for (Map.Entry<ResourceKey<Recipe<?>>, Integer> entry : recipesUsed.entrySet()) {
+            Optional<RecipeHolder<?>> holder =
+                serverLevel.recipeAccess().byKey(entry.getKey());
+            
+            if (holder.isEmpty() || !(holder.get().value() instanceof AlloyFurnaceRecipe recipe)) {
+                retainedRecipes.put(entry.getKey(), entry.getValue());
+                continue;
+            }
+
+            int usesToKeep = 0;
+            ItemStack recipeOutput = recipe.output().create();
+
+            if (!remainingOutput.isEmpty()
+                    && ItemStack.isSameItemSameComponents(recipeOutput, remainingOutput)
+                    && remainingItemsToKeep > 0) {
+                usesToKeep = Math.min(entry.getValue(), remainingItemsToKeep);
+                remainingItemsToKeep -= usesToKeep;
+            }
+
+            int usesClaimed = entry.getValue() - usesToKeep;
+            if (usesClaimed > 0) {
+                float recipeXp = recipe.experience() * usesClaimed;
+
+                int wholeXp = (int) recipeXp;
+                if (serverLevel.getRandom().nextFloat() < recipeXp - wholeXp) {
+                    wholeXp++;
+                }
+                xpToDrop += wholeXp;
+            }
+
+            if (usesToKeep > 0) {
+                retainedRecipes.put(entry.getKey(), usesToKeep);
+            }
+        }
+
+        recipesUsed.clear();
+        recipesUsed.putAll(retainedRecipes);
+
+        if (xpToDrop > 0) {
+            ExperienceOrb.award(serverLevel, player.position(), xpToDrop);
+        }
+
+        setChanged();
     }
         
     public AlloyFurnaceBlockEntity(BlockPos pos, BlockState blockState) {
@@ -263,5 +385,4 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
             return new AlloyFurnaceMenu(id, inventory, this, menuData);
         }
-
 }

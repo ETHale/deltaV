@@ -542,7 +542,8 @@ public class DeltaVRecipeProvider extends RecipeProvider{
         AlloyFurnaceRecipeBuilder.create(
             Ingredient.of(Items.IRON_INGOT),
             Ingredient.of(Items.COAL),
-            new ItemStackTemplate(ModItems.STEEL_INGOT, 1, DataComponentPatch.EMPTY)
+            new ItemStackTemplate(ModItems.STEEL_INGOT, 1, DataComponentPatch.EMPTY),
+            0.7F
         ).save(this.output, "alloy_furnace/steel");
     }
 
