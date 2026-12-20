@@ -71,7 +71,6 @@ public class AlloyFurnaceBlock extends AbstractFurnaceBlock {
         if (level.isClientSide()) {
             return null;
         } 
-
         if (type == ModBlockEntities.ALLOY_FURNACE_BE.get()) {
             return (serverLevel, pos, blockState, blockEntity) -> {
                 if (blockEntity instanceof AlloyFurnaceBlockEntity furnace) {
@@ -79,7 +78,6 @@ public class AlloyFurnaceBlock extends AbstractFurnaceBlock {
                 }
             };
         }
-
         return null;
     }
 

@@ -57,6 +57,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
     private int cookingProgress = 0;
     private int burnTimeRemaining = 0;
 
+    // codec to store each recipe (aka each individual smelt operation)
     private static final Codec<Map<ResourceKey<Recipe<?>>, Integer>> RECIPES_USED_CODEC = 
         Codec.unboundedMap(ResourceKey.codec(Registries.RECIPE), Codec.INT);
     
@@ -113,6 +114,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         return count > 0 ? itemStackHandler.getResource(slot).toStack(count) : ItemStack.EMPTY;
     }
 
+    // checks if a valid recipe exists for the current input items
     private Optional<RecipeHolder<AlloyFurnaceRecipe>> findRecipe() {
         if (!(level instanceof ServerLevel serverLevel)) {
             return Optional.empty();
@@ -128,6 +130,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         );
     }
 
+    // checks if the output slot can accept the result of the recipe
     private boolean canAcceptOutput(ItemStack result) {
         if (result.isEmpty()) {
             return false;
@@ -174,14 +177,15 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
             output.grow(result.getCount());
             setItemStack(OUTPUT_SLOT, output);
         }
-
-        recipesUsed.merge(recipeHolder.id(), 1, Integer::sum);
+    
+        recipesUsed.merge(recipeHolder.id(), 1, Integer::sum); // increment number of smelt operations for this recipe
         consumeOne(INPUT_SLOT_1);
         consumeOne(INPUT_SLOT_2);
     }
 
     private boolean startBurning(ServerLevel serverLevel) {
         ItemStack fuelStack = getStackInSlot(FUEL_SLOT);
+        // determine burn time based on the fuel type
         int burnDuration = fuelStack.getBurnTime(
             ModRecipes.ALLOY_FURNACE_TYPE.get(), 
             serverLevel.fuelValues()
@@ -194,6 +198,8 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         burnTimeRemaining = burnDuration;
         burnTimeTotal = burnDuration;
 
+        // consume one fuel item
+        // crafting remainder is e.g. a bucket after burning a lava bucket
         ItemStackTemplate remainderTemplate = fuelStack.getCraftingRemainder();
         ItemStack remainder = remainderTemplate == null
             ? ItemStack.EMPTY
@@ -216,7 +222,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
 
         Optional<RecipeHolder<AlloyFurnaceRecipe>> recipeHolder = findRecipe();
         boolean canCook = false;
-
+        // check if the recipe exists and if the output slot can accept the result
         if (recipeHolder.isPresent()) {
             AlloyFurnaceRecipe recipe = recipeHolder.get().value();
             AlloyFurnaceRecipeInput recipeInput = new AlloyFurnaceRecipeInput(
@@ -243,6 +249,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
             }
         }
 
+        // if we only started burning this tick, update block state to show flame animation
         boolean isBurning = burnTimeRemaining > 0;
         if (wasBurning != isBurning) {
             serverLevel.setBlock(
@@ -278,14 +285,12 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         });
     }
 
+    // handle drops when breaking the block
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
+        if (!(level instanceof ServerLevel serverLevel)) { return; }
+        // drop all items from each internal slot
         for (int slot = 0; slot < 4; slot++) {
             ItemStack stack = getStackInSlot(slot);
             if (!stack.isEmpty()) {
@@ -294,6 +299,10 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         }
 
         int xpToDrop = 0;
+        // calculate total XP to drop based on recipes used
+        // each recipe has a set amount of XP it produces - we store each recipe used
+        // and how many times it was used, so we loop through the recipesUsed map
+        // to calculate that
         for (Map.Entry<ResourceKey<Recipe<?>>, Integer> entry : recipesUsed.entrySet()) {
             Optional<RecipeHolder<?>> holder =
                 serverLevel.recipeAccess().byKey(entry.getKey());
@@ -304,7 +313,8 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
             int usesClaimed = entry.getValue();
             if (usesClaimed > 0) {
                 float recipeXp = recipe.experience() * usesClaimed;
-
+                // XP isn't always an int, so award the whole number part,
+                // then randomly award 1 extra based on decimal remainder
                 int wholeXp = (int) recipeXp;
                 if (serverLevel.getRandom().nextFloat() < recipeXp - wholeXp) {
                     wholeXp++;
@@ -314,23 +324,28 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
             
         }
         
-        recipesUsed.clear();
+        recipesUsed.clear(); // clear the map to reset xp counting
 
         if (xpToDrop > 0) {
+            // drop the XP orbs at the block's position
             ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos), xpToDrop);
         }
 
         setChanged();
     }
 
+    // calculate the right amount of XP to give a player if they only take
+    // some BUT NOT ALL the items that have been smelted.
     public void awardExperienceForClaimedOutput(Player player) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-
+        
         ItemStack remainingOutput = getStackInSlot(OUTPUT_SLOT);
         int remainingItemsToKeep = remainingOutput.getCount();
 
+        // retained recipes tracks what smelt operations need to be retained
+        // i.e. what has been smelted, but the player hasn't removed yet.
         Map<ResourceKey<Recipe<?>>, Integer> retainedRecipes = new HashMap<>();
         int xpToDrop = 0;
 
@@ -343,6 +358,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
                 continue;
             }
 
+            // count how many of this recipe's output items are still in the output slot
             int usesToKeep = 0;
             ItemStack recipeOutput = recipe.output().create();
 
@@ -352,11 +368,12 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
                 usesToKeep = Math.min(entry.getValue(), remainingItemsToKeep);
                 remainingItemsToKeep -= usesToKeep;
             }
-
+            // calculate how much XP to give the player for the items they took
             int usesClaimed = entry.getValue() - usesToKeep;
             if (usesClaimed > 0) {
                 float recipeXp = recipe.experience() * usesClaimed;
-
+                // XP isn't always an int, so award the whole number part,
+                // then randomly award 1 extra based on decimal remainder
                 int wholeXp = (int) recipeXp;
                 if (serverLevel.getRandom().nextFloat() < recipeXp - wholeXp) {
                     wholeXp++;
@@ -369,6 +386,8 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
             }
         }
 
+        // clear the old tracker and replace with
+        // only what the player has left in the furnace
         recipesUsed.clear();
         recipesUsed.putAll(retainedRecipes);
 
@@ -384,7 +403,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         if (side == null) {
             return null;
         }
-
+        // choose which sides & slots hoppers interact with
         return switch (side) {
             case UP -> insertionOnly(INPUT_SLOT_1, FUEL_SLOT); // slots 0 & 1
             case DOWN -> extractionOnly(OUTPUT_SLOT, OUTPUT_SLOT + 1); // just slot 3
@@ -392,6 +411,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         };
     }
 
+    // override extraction methods for insertion-only sides so extraction doesn't work
     private ResourceHandler<ItemResource> insertionOnly(int start, int end) {
         return new DelegatingResourceHandler<>(
             RangedResourceHandler.of(itemStackHandler, start, end)) {
@@ -409,6 +429,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         };
     }
 
+    // override insertion methods for extration-only sides so insertion doesn't work
     private ResourceHandler<ItemResource> extractionOnly(int start, int end) {
         return new DelegatingResourceHandler<>(
             RangedResourceHandler.of(itemStackHandler, start, end)) {
