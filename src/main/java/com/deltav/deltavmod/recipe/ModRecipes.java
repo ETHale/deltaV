@@ -16,7 +16,9 @@ public class ModRecipes {
         DeferredRegister.create(Registries.RECIPE_TYPE, DeltaV.MODID);
     
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AlloyFurnaceRecipe>> ALLOY_FURNACE_SERIALIZER =
-        SERIALIZERS.register("alloy_furnace", AlloyFurnaceRecipe.Serializer::new);
+        SERIALIZERS.register("alloy_furnace", () -> new RecipeSerializer<>(
+            AlloyFurnaceRecipe.CODEC, AlloyFurnaceRecipe.STREAM_CODEC
+        ));
     public static final DeferredHolder<RecipeType<?>, RecipeType<AlloyFurnaceRecipe>> ALLOY_FURNACE_TYPE =
         TYPES.register("alloy_furnace", () -> new RecipeType<AlloyFurnaceRecipe>() {
             @Override

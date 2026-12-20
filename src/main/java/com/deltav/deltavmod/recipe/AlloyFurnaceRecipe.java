@@ -4,12 +4,12 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
-import com.mojang.datafixers.TypeRewriteRule.All;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
@@ -19,23 +19,24 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-public record AlloyFurnaceRecipe(Ingredient inputItem, ItemStack output) implements Recipe<AlloyFurnaceRecipeInput> {
+public record AlloyFurnaceRecipe(Ingredient inputItem1, Ingredient inputItem2, ItemStackTemplate output) implements Recipe<AlloyFurnaceRecipeInput> {
     // inputItem & output => read from JSON file
     // AlloyFurnaceRecipeInput => inventory of the block entity
 
     public NonNullList<Ingredient> getIngredients() {
         NonNullList<Ingredient> list = NonNullList.create();
-        list.add(inputItem);
+        list.add(inputItem1);
+        list.add(inputItem2);
         return list;
     }
 
     public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return output;
+        return output.create();
     }
 
     @Override
-    public ItemStack assemble(AlloyFurnaceRecipeInput alloyFurnaceRecipeInput, HolderLookup.Provider provider) {
-        return output.copy();
+    public ItemStack assemble(AlloyFurnaceRecipeInput alloyFurnaceRecipeInput) {
+        return output.create();
     }
 
     @Override
@@ -53,7 +54,10 @@ public record AlloyFurnaceRecipe(Ingredient inputItem, ItemStack output) impleme
         if (level.isClientSide()) {
             return false;
         }
-        return inputItem.test(alloyFurnaceRecipeInput.getItem(0));
+        return (inputItem1.test(alloyFurnaceRecipeInput.getItem(0))
+        && inputItem2.test(alloyFurnaceRecipeInput.getItem(1)))
+        || (inputItem1.test(alloyFurnaceRecipeInput.getItem(1))
+        && inputItem2.test(alloyFurnaceRecipeInput.getItem(0)));
     }
 
     @Override
@@ -66,28 +70,27 @@ public record AlloyFurnaceRecipe(Ingredient inputItem, ItemStack output) impleme
         return RecipeBookCategories.FURNACE_MISC;
     }
 
-    public static class Serializer implements RecipeSerializer<AlloyFurnaceRecipe> {
-        public static final MapCodec<AlloyFurnaceRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-            Ingredient.CODEC.fieldOf("ingredient").forGetter(AlloyFurnaceRecipe::inputItem),
-            ItemStack.CODEC.fieldOf("result").forGetter(AlloyFurnaceRecipe::output)
-        ).apply(inst, AlloyFurnaceRecipe::new));
-
-        public static final StreamCodec<RegistryFriendlyByteBuf, AlloyFurnaceRecipe> STREAM_CODEC = 
-        StreamCodec.composite(
-            Ingredient.CONTENTS_STREAM_CODEC, AlloyFurnaceRecipe::inputItem, 
-            ItemStack.STREAM_CODEC, AlloyFurnaceRecipe::output,
-            AlloyFurnaceRecipe::new);
-
-        @Override
-        public MapCodec<AlloyFurnaceRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, AlloyFurnaceRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-        
+    @Override
+    public String group() {
+        return "";
     }
+
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    public static final MapCodec<AlloyFurnaceRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+        Ingredient.CODEC.fieldOf("input1").forGetter(AlloyFurnaceRecipe::inputItem1),
+        Ingredient.CODEC.fieldOf("input2").forGetter(AlloyFurnaceRecipe::inputItem2),
+        ItemStackTemplate.CODEC.fieldOf("result").forGetter(AlloyFurnaceRecipe::output)
+    ).apply(inst, AlloyFurnaceRecipe::new));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, AlloyFurnaceRecipe> STREAM_CODEC = 
+    StreamCodec.composite(
+        Ingredient.CONTENTS_STREAM_CODEC, AlloyFurnaceRecipe::inputItem1, 
+        Ingredient.CONTENTS_STREAM_CODEC, AlloyFurnaceRecipe::inputItem2,
+        ItemStackTemplate.STREAM_CODEC, AlloyFurnaceRecipe::output,
+        AlloyFurnaceRecipe::new);
 
 }

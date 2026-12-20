@@ -1,0 +1,44 @@
+package com.deltav.deltavmod.data.recipe;
+
+import com.deltav.deltavmod.DeltaV;
+import com.deltav.deltavmod.recipe.AlloyFurnaceRecipe;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+
+
+public final class AlloyFurnaceRecipeBuilder {
+    private final Ingredient input1;
+    private final Ingredient input2;
+    private final ItemStackTemplate result;
+
+    private AlloyFurnaceRecipeBuilder(Ingredient input1, Ingredient input2, ItemStackTemplate result) {
+        this.input1 = input1;
+        this.input2 = input2;
+        this.result = result;
+    }
+
+    public static AlloyFurnaceRecipeBuilder create(
+        Ingredient input1, Ingredient input2, ItemStackTemplate result
+    ) {
+        return new AlloyFurnaceRecipeBuilder(input1, input2, result);
+    }
+
+    public void save(RecipeOutput output, String recipeId) {
+        ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(
+            Registries.RECIPE,
+            Identifier.fromNamespaceAndPath(DeltaV.MODID, recipeId)
+        );
+
+        output.accept(
+            recipeKey,
+            new AlloyFurnaceRecipe(input1, input2, result),
+            null
+        );
+    }
+}

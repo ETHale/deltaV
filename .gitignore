@@ -33,6 +33,8 @@ src/generated/resources/.cache/*
 src/generated/resources/*
 
 data/
+!src/main/java/com/deltav/deltavmod/data/
+!src/main/java/com/deltav/deltavmod/data/**
 META-INF/
 reports/
 mcplogo.png

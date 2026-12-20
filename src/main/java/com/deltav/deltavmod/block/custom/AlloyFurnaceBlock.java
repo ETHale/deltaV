@@ -4,6 +4,7 @@ package com.deltav.deltavmod.block.custom;
 import javax.annotation.Nullable;
 
 import com.deltav.deltavmod.block.entity.AlloyFurnaceBlockEntity;
+import com.deltav.deltavmod.block.entity.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.server.level.ServerLevel;
 
 
 public class AlloyFurnaceBlock extends AbstractFurnaceBlock {
@@ -66,14 +68,26 @@ public class AlloyFurnaceBlock extends AbstractFurnaceBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createFurnaceTicker(level, type, BlockEntityType.FURNACE);
+        if (level.isClientSide()) {
+            return null;
+        } 
+
+        if (type == ModBlockEntities.ALLOY_FURNACE_BE.get()) {
+            return (serverLevel, pos, blockState, blockEntity) -> {
+                if (blockEntity instanceof AlloyFurnaceBlockEntity furnace) {
+                    furnace.serverTick((ServerLevel) serverLevel);
+                }
+            };
+        }
+
+        return null;
     }
 
     @Override
     protected void openContainer(Level level, BlockPos pos, Player player) {
         BlockEntity blockentity = level.getBlockEntity(pos);
         if (blockentity instanceof AlloyFurnaceBlockEntity) {
-            player.openMenu((MenuProvider)blockentity);
+            player.openMenu((MenuProvider)blockentity, pos);
         }
     }
 

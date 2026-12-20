@@ -76,10 +76,6 @@ public class DeltaV {
         ModItems.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModRecipes.register(modEventBus);
-        // Register the Deferred Register to the mod event bus so blocks get registered
-        BLOCKS.register(modEventBus);
-        // Register the Deferred Register to the mod event bus so items get registered
-        ITEMS.register(modEventBus);
         DeltaVFeatures.register(modEventBus);
         ModMenus.register(modEventBus);
         ModDataComponents.register(modEventBus);
