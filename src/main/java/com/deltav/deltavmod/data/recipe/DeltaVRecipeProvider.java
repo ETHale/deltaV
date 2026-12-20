@@ -522,12 +522,12 @@ public class DeltaVRecipeProvider extends RecipeProvider{
 
         // Alloy furnace recipes
         ShapedRecipeBuilder.shaped(this.registries.lookupOrThrow(Registries.ITEM), RecipeCategory.MISC, ModItems.ALLOY_FURNACE_ITEM, 1)
-            .pattern("CCC")
-            .pattern("CIC")
+            .pattern("III")
+            .pattern("IFI")
             .pattern("BBB")
-            .define('C', Items.COBBLESTONE)
-            .define('I', Items.IRON_BLOCK)
-            .define('B', Items.BRICK)
+            .define('I', Items.IRON_INGOT)
+            .define('F', Items.FURNACE)
+            .define('B', Items.BRICKS)
             .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT))
             .save(this.output, "alloy_furnace_from_crafting");
 
