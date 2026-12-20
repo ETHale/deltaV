@@ -3,6 +3,7 @@ package com.deltav.deltavmod;
 import org.slf4j.Logger;
 
 import com.deltav.deltavmod.block.ModBlocks;
+import com.deltav.deltavmod.block.entity.AlloyFurnaceBlockEntity;
 import com.deltav.deltavmod.block.entity.ModBlockEntities;
 import com.deltav.deltavmod.data.ModDataComponents;
 import com.deltav.deltavmod.entity.ModEntityTypes;
@@ -32,6 +33,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
@@ -70,6 +73,7 @@ public class DeltaV {
     public DeltaV(IEventBus modEventBus, ModContainer modContainer) {
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(this::registerCapabilities);
         ModFluidTypes.register(modEventBus);
         ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);
@@ -108,6 +112,15 @@ public class DeltaV {
         // LOGGER.info("{}{}", Config.MAGIC_NUMBER_INTRODUCTION.get(), Config.MAGIC_NUMBER.getAsInt());
 
         // Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
+    }
+
+    
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+            Capabilities.Item.BLOCK, 
+            ModBlockEntities.ALLOY_FURNACE_BE.get(), 
+            AlloyFurnaceBlockEntity::getItemHandler
+        );
     }
 
     // Add the example block item to the building blocks tab
