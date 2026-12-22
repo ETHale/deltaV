@@ -83,6 +83,12 @@ public record AlloyFurnaceRecipe(Ingredient inputItem1, Ingredient inputItem2, I
         return false;
     }
 
+    /*  
+    JSON codec for the serializer, basically it helps the game translate the recipe
+    between json files and the inputs & outputs I've declared.
+    We have to do this because it's a custom recipe type so we have to define
+    how we're writing the recipe and what it includes (exp as well as items).
+    */
     public static final MapCodec<AlloyFurnaceRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
         Ingredient.CODEC.fieldOf("input1").forGetter(AlloyFurnaceRecipe::inputItem1),
         Ingredient.CODEC.fieldOf("input2").forGetter(AlloyFurnaceRecipe::inputItem2),
@@ -90,6 +96,7 @@ public record AlloyFurnaceRecipe(Ingredient inputItem1, Ingredient inputItem2, I
         Codec.FLOAT.fieldOf("experience").forGetter(AlloyFurnaceRecipe::experience)
     ).apply(inst, AlloyFurnaceRecipe::new));
 
+    // Network codec for sending the recipes from server to client
     public static final StreamCodec<RegistryFriendlyByteBuf, AlloyFurnaceRecipe> STREAM_CODEC = 
     StreamCodec.composite(
         Ingredient.CONTENTS_STREAM_CODEC, AlloyFurnaceRecipe::inputItem1, 
