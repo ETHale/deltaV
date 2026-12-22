@@ -89,6 +89,7 @@ public class AlloyFurnaceBlock extends AbstractFurnaceBlock {
         }
     }
 
+    // THIS IS ALL LIFTED VERBATIM FROM THE VANILLA FURNACE SOURCE CODE
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(LIT)) {
@@ -96,11 +97,14 @@ public class AlloyFurnaceBlock extends AbstractFurnaceBlock {
             double d1 = pos.getY();
             double d2 = pos.getZ() + 0.5;
             if (random.nextDouble() < 0.1) {
+                // play furnace sound from the bottom centre of the block
                 level.playLocalSound(d0, d1, d2, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
             }
 
             Direction direction = state.getValue(FACING);
             Direction.Axis direction$axis = direction.getAxis();
+            // some wizard maths shit
+            // basically uses the same XYZ as the sound source but with some randomness thrown in
             double d3 = 0.52;
             double d4 = random.nextDouble() * 0.6 - 0.3;
             double d5 = direction$axis == Direction.Axis.X ? direction.getStepX() * 0.52 : d4;
