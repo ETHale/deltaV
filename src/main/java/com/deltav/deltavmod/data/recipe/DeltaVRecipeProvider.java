@@ -536,7 +536,7 @@ public class DeltaVRecipeProvider extends RecipeProvider{
             Ingredient.of(Items.COPPER_INGOT),
             Ingredient.of(ModItems.ZINC_INGOT),
             new ItemStack(ModItems.BRONZE_INGOT.get())
-        ).save(this.output, "alloy_furnace/bronze");
+        ).save(this.output, "bronze_from_alloy_furnace");
         */
         
         AlloyFurnaceRecipeBuilder.create(
@@ -544,7 +544,7 @@ public class DeltaVRecipeProvider extends RecipeProvider{
             Ingredient.of(Items.COAL),
             new ItemStackTemplate(ModItems.STEEL_INGOT, 1, DataComponentPatch.EMPTY),
             0.7F
-        ).save(this.output, "alloy_furnace/steel");
+        ).save(this.output, "steel_from_alloy_furnace");
     }
 
     @EventBusSubscriber(modid = DeltaV.MODID, value = Dist.CLIENT)
