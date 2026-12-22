@@ -17,6 +17,10 @@ public class AlloyFurnaceMenu extends AbstractContainerMenu {
     private final AlloyFurnaceBlockEntity be;
     private final ContainerData data;
 
+    private final int PLAYER_INV = 0;
+    private final int FURNACE_INV = 36;
+    private final int FURNACE_INV_SIZE = 4;
+
     public AlloyFurnaceMenu(int id, Inventory inv, FriendlyByteBuf buf) {
         this(id, inv, (AlloyFurnaceBlockEntity) inv.player.level().getBlockEntity(buf.readBlockPos()), new SimpleContainerData(AlloyFurnaceBlockEntity.MENU_DATA_COUNT));
     }
@@ -85,16 +89,16 @@ public class AlloyFurnaceMenu extends AbstractContainerMenu {
         ItemStack sourceStack = sourceSlot.getItem();
         ItemStack originalStack = sourceStack.copy();
 
-        if (index < 36) { // Player inventory slots
-            if (!moveItemStackTo(sourceStack, 36, 39, false)) { // Move to furnace slots
-                return ItemStack.EMPTY;
+        if (index < FURNACE_INV) { // Source is player inventory slots
+            if (!moveItemStackTo(sourceStack, FURNACE_INV, FURNACE_INV+FURNACE_INV_SIZE-1, false)) { // If not move to furnace slots...
+                return ItemStack.EMPTY; // ...then abort
             }
-        } else if (index < 40) { // Furnace slots
-            if (!moveItemStackTo(sourceStack, 0, 36, false)) { // Move to player inventory
-                return ItemStack.EMPTY;
+        } else if (index < FURNACE_INV+FURNACE_INV_SIZE) { // Source is furnace slots
+            if (!moveItemStackTo(sourceStack, PLAYER_INV, FURNACE_INV, false)) { // If not move to player inventory...
+                return ItemStack.EMPTY; // ...then abort
             }
-        } else {
-            return ItemStack.EMPTY;
+        } else { // If source is anything else (which it shouldn't be)
+            return ItemStack.EMPTY; // ...then abort
         }
 
         if (sourceStack.isEmpty()) {
