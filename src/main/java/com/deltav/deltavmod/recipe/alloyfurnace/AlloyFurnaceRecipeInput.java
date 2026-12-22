@@ -1,4 +1,4 @@
-package com.deltav.deltavmod.recipe;
+package com.deltav.deltavmod.recipe.alloyfurnace;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeInput;

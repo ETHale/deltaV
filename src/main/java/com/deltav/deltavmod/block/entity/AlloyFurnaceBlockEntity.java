@@ -37,9 +37,9 @@ import javax.annotation.Nullable;
 
 import com.deltav.deltavmod.block.custom.AlloyFurnaceBlock;
 import com.deltav.deltavmod.menu.AlloyFurnaceMenu;
-import com.deltav.deltavmod.recipe.AlloyFurnaceRecipe;
-import com.deltav.deltavmod.recipe.AlloyFurnaceRecipeInput;
 import com.deltav.deltavmod.recipe.ModRecipes;
+import com.deltav.deltavmod.recipe.alloyfurnace.AlloyFurnaceRecipe;
+import com.deltav.deltavmod.recipe.alloyfurnace.AlloyFurnaceRecipeInput;
 import com.mojang.serialization.Codec;
 
 

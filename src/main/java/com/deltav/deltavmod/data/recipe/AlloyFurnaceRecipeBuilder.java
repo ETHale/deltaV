@@ -1,7 +1,7 @@
 package com.deltav.deltavmod.data.recipe;
 
 import com.deltav.deltavmod.DeltaV;
-import com.deltav.deltavmod.recipe.AlloyFurnaceRecipe;
+import com.deltav.deltavmod.recipe.alloyfurnace.AlloyFurnaceRecipe;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
