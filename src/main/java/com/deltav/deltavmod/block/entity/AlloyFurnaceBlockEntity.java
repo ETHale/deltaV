@@ -458,7 +458,7 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
 
         @Override
         public Component getDisplayName() {
-            return Component.translatable("container.alloy_furnace");
+            return Component.translatable("container.deltav.alloy_furnace");
         }
 
         @Override
