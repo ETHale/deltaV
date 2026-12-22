@@ -27,6 +27,7 @@ public class DeltaVPlacedFeatures {
     public static final ResourceKey<PlacedFeature> KIMBERLITE_CARROT = registerKey("kimberlite_carrot");
     public static final ResourceKey<PlacedFeature> HOT_SPRING = registerKey("hot_spring");
     public static final ResourceKey<PlacedFeature> RUBBERWOOD_TREE = registerKey("rubberwood_tree");
+    public static final ResourceKey<PlacedFeature> OIL_FIELD = registerKey("oil_field");
     
     public static void bootstrap(BootstrapContext<PlacedFeature> context) {
         var configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
@@ -64,6 +65,17 @@ public class DeltaVPlacedFeatures {
                 InSquarePlacement.spread(),
                 PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
                 PlacementUtils.filteredByBlockSurvival(ModBlocks.RUBBERWOOD_SAPLING.get()),
+                BiomeFilter.biome()
+            )
+        );
+
+        register(
+            context, 
+            OIL_FIELD,
+            configuredFeatures.getOrThrow(DeltaVConfiguredFeatures.OIL_FIELD), 
+            List.of(
+                RarityFilter.onAverageOnceEvery(1),
+                PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
                 BiomeFilter.biome()
             )
         );

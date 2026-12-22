@@ -18,6 +18,9 @@ public class DeltaVFeatures {
     public static final DeferredHolder<Feature<?>, HotSpringFeature> HOT_SPRING = 
         FEATURES.register("hot_spring", () -> new HotSpringFeature(HotSpringFeatureConfiguration.CODEC));
 
+    public static final DeferredHolder<Feature<?>, OilFieldFeature> OIL_FIELD = 
+        FEATURES.register("oil_field", () -> new OilFieldFeature(NoneFeatureConfiguration.CODEC));
+
     public static void register(IEventBus eventBus) {
         FEATURES.register(eventBus);
     }

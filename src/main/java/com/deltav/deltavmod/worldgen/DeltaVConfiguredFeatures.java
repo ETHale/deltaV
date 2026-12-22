@@ -27,6 +27,7 @@ public class DeltaVConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> KIMBERLITE_CARROT = registerKey("kimberlite_carrot");
     public static final ResourceKey<ConfiguredFeature<?, ?>> HOT_SPRING = registerKey("hot_spring");
     public static final ResourceKey<ConfiguredFeature<?, ?>> RUBBERWOODTREE = registerKey("rubberwood_tree");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> OIL_FIELD = registerKey("oil_field");
 
     public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> context) {
         register(
@@ -52,6 +53,12 @@ public class DeltaVConfiguredFeatures {
                 new RandomSpreadFoliagePlacer(ConstantInt.of(3), ConstantInt.of(0), ConstantInt.of(5), 125), 
                 new TwoLayersFeatureSize(1, 0, 2),
                 BlockStateProvider.simple(Blocks.DIRT)).build()
+        );
+        register(
+            context,
+            OIL_FIELD,
+            DeltaVFeatures.OIL_FIELD.get(),
+            NoneFeatureConfiguration.INSTANCE
         );
     }
 

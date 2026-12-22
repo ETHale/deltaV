@@ -20,6 +20,7 @@ public class DeltaVBiomeModifiers {
     public static final ResourceKey<BiomeModifier> ADD_KIMBERLITE_CARROT = registerKey("add_kimberlite_carrot");
     public static final ResourceKey<BiomeModifier> ADD_HOT_SPRING = registerKey("add_hot_spring");
     public static final ResourceKey<BiomeModifier> ADD_RUBBERWOOD_TREE = registerKey("add_rubberwood_tree");
+    public static final ResourceKey<BiomeModifier> ADD_OIL_FIELD = registerKey("add_oil_field");
     
     public static void bootstrap(BootstrapContext<BiomeModifier> context) {
         var PlacedFeatures = context.lookup(Registries.PLACED_FEATURE);
@@ -47,6 +48,14 @@ public class DeltaVBiomeModifiers {
                 biomes.getOrThrow(DeltaVBiomeTagsProvider.HAS_RUBBERWOOD_TREES),
                 HolderSet.direct(PlacedFeatures.getOrThrow(DeltaVPlacedFeatures.RUBBERWOOD_TREE)),
                 Decoration.VEGETAL_DECORATION
+            )
+        );
+        context.register(
+            ADD_OIL_FIELD, 
+            new AddFeaturesBiomeModifier(
+                biomes.getOrThrow(BiomeTags.IS_OVERWORLD),
+                HolderSet.direct(PlacedFeatures.getOrThrow(DeltaVPlacedFeatures.OIL_FIELD)),
+                Decoration.UNDERGROUND_STRUCTURES
             )
         );
     }
