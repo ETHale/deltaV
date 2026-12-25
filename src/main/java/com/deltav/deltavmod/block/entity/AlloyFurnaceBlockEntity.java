@@ -20,12 +20,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
-import net.neoforged.neoforge.transfer.RangedResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
@@ -405,52 +402,11 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         }
         // choose which sides & slots hoppers interact with
         return switch (side) {
-            case UP -> insertionOnly(INPUT_SLOT_1, FUEL_SLOT); // slots 0 & 1
-            case DOWN -> extractionOnly(OUTPUT_SLOT, OUTPUT_SLOT + 1); // just slot 3
-            default -> insertionOnly(FUEL_SLOT, OUTPUT_SLOT); // just slot 2
+            case UP -> BlockEntityHelpers.insertionOnly(itemStackHandler, INPUT_SLOT_1, FUEL_SLOT); // slots 0 & 1
+            case DOWN -> BlockEntityHelpers.extractionOnly(itemStackHandler, OUTPUT_SLOT, OUTPUT_SLOT + 1); // just slot 3
+            default -> BlockEntityHelpers.insertionOnly(itemStackHandler, FUEL_SLOT, OUTPUT_SLOT); // just slot 2
         };
     }
-
-    // override extraction methods for insertion-only sides so extraction doesn't work
-    private ResourceHandler<ItemResource> insertionOnly(int start, int end) {
-        return new DelegatingResourceHandler<>(
-            RangedResourceHandler.of(itemStackHandler, start, end)) {
-        @Override
-        public int extract(
-            int index, ItemResource resource, int amount, TransactionContext transaction) {
-            return 0;
-        }
-
-        @Override
-        public int extract(
-            ItemResource resource, int amount, TransactionContext transaction) {
-                return 0;
-            }
-        };
-    }
-
-    // override insertion methods for extration-only sides so insertion doesn't work
-    private ResourceHandler<ItemResource> extractionOnly(int start, int end) {
-        return new DelegatingResourceHandler<>(
-            RangedResourceHandler.of(itemStackHandler, start, end)) {
-        @Override
-        public boolean isValid(int index, ItemResource resource) {
-            return false;
-        }
-
-        @Override
-        public int insert(
-            int index, ItemResource resource, int amount, TransactionContext transaction) {
-            return 0;
-        }
-
-        @Override
-        public int insert(
-            ItemResource resource, int amount, TransactionContext transaction) {
-                return 0;
-            }
-        };
-    }    
         
     public AlloyFurnaceBlockEntity(BlockPos pos, BlockState blockState) {
             super(ModBlockEntities.ALLOY_FURNACE_BE.get(), pos, blockState);
