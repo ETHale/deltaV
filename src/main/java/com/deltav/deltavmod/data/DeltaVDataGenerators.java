@@ -6,6 +6,7 @@ import java.util.Set;
 import com.deltav.deltavmod.DeltaV;
 import com.deltav.deltavmod.block.ModBlocks;
 import com.deltav.deltavmod.block.energy.cable.modelstate.CableBlockStateModel;
+import com.deltav.deltavmod.block.entity.AlloyFurnaceBlockEntity;
 import com.deltav.deltavmod.block.entity.FractionatorBlockEntity;
 import com.deltav.deltavmod.block.entity.ModBlockEntities;
 import com.deltav.deltavmod.entity.ModEntityTypes;
@@ -88,6 +89,11 @@ public class DeltaVDataGenerators {
             Capabilities.Energy.BLOCK,
             ModBlockEntities.INSULATED_COPPER_CABLE_BE.get(), 
             (be, side) -> be.getEnergyHandler()
+        );
+        event.registerBlockEntity(
+            Capabilities.Item.BLOCK, 
+            ModBlockEntities.ALLOY_FURNACE_BE.get(), 
+            AlloyFurnaceBlockEntity::getItemHandler
         );
 
         // Register that the Fractionator block entity has a fluid handler capability.
