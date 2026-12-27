@@ -19,6 +19,7 @@ import com.deltav.deltavmod.particle.SteamParticleProvider;
 import com.deltav.deltavmod.screen.custom.CrusherScreen;
 import com.deltav.deltavmod.sound.ModSoundDefinitionsProvider;
 import com.deltav.deltavmod.item.ModItems;
+import com.deltav.deltavmod.item.ZincBatteryItem;
 
 import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.model.object.boat.BoatModel;
@@ -41,6 +42,8 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
+import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 // event handler for data gen classes 
@@ -118,6 +121,22 @@ public class DeltaVDataGenerators {
                 1,
                 4000
             ), ModItems.BARREL.get()
+        );
+
+        /**
+         * Register that the Zinc Battery item has an energy handler capability.
+         * Also link it to the generic energy data component.
+         * Use an ItemAcessEnergyHandler so we can get the values from the item itself,
+         * rather than hard coding them here.
+         */
+        event.registerItem(
+            Capabilities.Energy.ITEM,
+            (stack, itemAccess) -> new ItemAccessEnergyHandler(
+                itemAccess,
+                ModDataComponents.GENERIC_ENERGY.get(),
+                ZincBatteryItem.CAPACITY,
+                ZincBatteryItem.MAX_TRANSFER
+            ), ModItems.ZINC_BATTERY.get()
         );
     }
 
