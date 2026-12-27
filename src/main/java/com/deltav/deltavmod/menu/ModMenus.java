@@ -32,6 +32,11 @@ public class ModMenus {
         () -> IMenuTypeExtension.create(CrusherMenu::new)
     );
 
+    public static final DeferredHolder<MenuType<?>, MenuType<AlloyFurnaceMenu>> ALLOY_FURNACE_MENU = MENUS.register(
+        "alloy_furnace",
+        () -> IMenuTypeExtension.create(AlloyFurnaceMenu::new)
+    );
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }

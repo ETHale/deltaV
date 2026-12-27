@@ -7,6 +7,7 @@ import com.deltav.deltavmod.block.ModBlocks;
 import com.deltav.deltavmod.item.ModItems;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -16,6 +17,7 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.recipes.SingleItemRecipeBuilder;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -516,6 +518,33 @@ public class DeltaVRecipeProvider extends RecipeProvider{
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.COAGULATED_LATEX), RecipeCategory.MISC, CookingBookCategory.MISC, ModItems.RUBBER, 0.1F, 150)
             .unlockedBy("has_coagulated_latex", this.has(ModItems.COAGULATED_LATEX))
             .save(this.output, "rubber_from_smelting_coagulated_latex");
+        
+
+        // Alloy furnace recipes
+        ShapedRecipeBuilder.shaped(this.registries.lookupOrThrow(Registries.ITEM), RecipeCategory.MISC, ModItems.ALLOY_FURNACE_ITEM, 1)
+            .pattern("III")
+            .pattern("IFI")
+            .pattern("BBB")
+            .define('I', Items.IRON_INGOT)
+            .define('F', Items.FURNACE)
+            .define('B', Items.BRICKS)
+            .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT))
+            .save(this.output, "alloy_furnace_from_crafting");
+
+        /* PLACEHOLDER FOR BRONZE RECIPE
+        AlloyFurnaceRecipeBuilder.create(
+            Ingredient.of(Items.COPPER_INGOT),
+            Ingredient.of(ModItems.ZINC_INGOT),
+            new ItemStack(ModItems.BRONZE_INGOT.get())
+        ).save(this.output, "bronze_from_alloy_furnace");
+        */
+        
+        AlloyFurnaceRecipeBuilder.create(
+            Ingredient.of(Items.IRON_INGOT),
+            Ingredient.of(Items.COAL),
+            new ItemStackTemplate(ModItems.STEEL_INGOT, 1, DataComponentPatch.EMPTY),
+            0.7F
+        ).save(this.output, "steel_from_alloy_furnace");
     }
 
     @EventBusSubscriber(modid = DeltaV.MODID, value = Dist.CLIENT)
