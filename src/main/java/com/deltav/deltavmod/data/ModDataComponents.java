@@ -34,7 +34,8 @@ public class ModDataComponents {
 
     /**
      * Energy tracking data component, reusable for all items with an energy handler.
-     * 
+     * Codecs are simpler than the fluid ones because we're just dealing with ints,
+     * rather than fluid data.
      */
     public static DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GENERIC_ENERGY = DATA_COMPONENTS.register(
         "energy", () -> DataComponentType.<Integer>builder()
