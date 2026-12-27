@@ -139,7 +139,6 @@ public class ModItems {
     public static final DeferredItem<Item> RAW_ZINC = ITEMS.registerSimpleItem("raw_zinc");
     public static final DeferredItem<Item> COBALT_INGOT = ITEMS.registerSimpleItem("cobalt_ingot");
     public static final DeferredItem<Item> RAW_COBALT = ITEMS.registerSimpleItem("raw_cobalt");
-    public static final DeferredItem<Item> ZINC_BATTERY = ITEMS.registerSimpleItem("zinc_battery");
     public static final DeferredItem<Item> SILICA_DUST = ITEMS.registerSimpleItem("silica_dust");
     public static final DeferredItem<Item> SILICON = ITEMS.registerSimpleItem("silicon");
 
@@ -213,6 +212,13 @@ public class ModItems {
             new Item.Properties()
                 .setId(ResourceKey.create(Registries.ITEM, registryName))
         ));
+
+    public static final DeferredItem<ZincBatteryItem> ZINC_BATTERY = ITEMS.register(
+        "zinc_battery",
+        registryName -> new ZincBatteryItem(
+            new Item.Properties()
+                .setId(ResourceKey.create(Registries.ITEM, registryName))
+    ));
 
     public static final DeferredItem<BlockItem> LATEX_CAULDRON_ITEM = ITEMS.registerSimpleBlockItem("latex_cauldron", ModBlocks.LATEX_CAULDRON);
 
