@@ -6,9 +6,6 @@ import java.util.Set;
 import com.deltav.deltavmod.DeltaV;
 import com.deltav.deltavmod.block.ModBlocks;
 import com.deltav.deltavmod.block.energy.cable.modelstate.CableBlockStateModel;
-import com.deltav.deltavmod.block.entity.AlloyFurnaceBlockEntity;
-import com.deltav.deltavmod.block.entity.FractionatorBlockEntity;
-import com.deltav.deltavmod.block.entity.ModBlockEntities;
 import com.deltav.deltavmod.entity.ModEntityTypes;
 import com.deltav.deltavmod.entity.ModModelLayerLocations;
 import com.deltav.deltavmod.menu.ModMenus;
@@ -18,8 +15,6 @@ import com.deltav.deltavmod.particle.ModParticlesTypes;
 import com.deltav.deltavmod.particle.SteamParticleProvider;
 import com.deltav.deltavmod.screen.custom.CrusherScreen;
 import com.deltav.deltavmod.sound.ModSoundDefinitionsProvider;
-import com.deltav.deltavmod.item.ModItems;
-import com.deltav.deltavmod.item.ZincBatteryItem;
 
 import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.model.object.boat.BoatModel;
