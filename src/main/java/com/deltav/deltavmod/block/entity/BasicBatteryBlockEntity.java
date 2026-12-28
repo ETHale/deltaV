@@ -83,12 +83,14 @@ public class BasicBatteryBlockEntity extends BlockEntity implements MenuProvider
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         out.putInt("Energy", energyStorage.getAmountAsInt());
+        itemStackHandler.serialize(out);
     }
 
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         energyStorage.set(in.getIntOr("Energy", 0));
+        itemStackHandler.deserialize(in);
     }
 
     public void tick(Level level, BlockPos blockPos, BlockState blockState) {
