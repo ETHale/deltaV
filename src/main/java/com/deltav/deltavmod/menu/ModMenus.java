@@ -15,11 +15,7 @@ public class ModMenus {
 
     public static final DeferredHolder<MenuType<?>,MenuType<BasicBatteryMenu>> BASIC_BATTERY_MENU = MENUS.register(
         "basic_battery", 
-        () -> IMenuTypeExtension.create(
-            (windowId, inv, buffer) -> {
-                return new BasicBatteryMenu(windowId, inv, buffer);
-            }
-        )
+        () -> IMenuTypeExtension.create(BasicBatteryMenu::new)
     );
 
     public static final DeferredHolder<MenuType<?>,MenuType<FractionatorMenu>> FRACTIONATOR_MENU = MENUS.register(
