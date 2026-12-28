@@ -33,6 +33,8 @@ public class BasicBatteryBlockEntity extends BlockEntity implements MenuProvider
     public static final int CHARGE_SLOT_3 = 2;
     public static final int CHARGE_SLOT_4 = 3;
 
+    public static final int NUM_CHARGE_SLOTS = 4;
+
 
     public BasicBatteryBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.BASIC_BATTERY_BE.get(), pos, blockState);
@@ -98,6 +100,21 @@ public class BasicBatteryBlockEntity extends BlockEntity implements MenuProvider
 
         EnergyHandler be = level.getCapability(Capabilities.Energy.BLOCK, targetPos, Direction.DOWN);
         EnergyHandlerUtil.move(this.energyStorage, be, MAX_TRANSFER, null);
+
+        for (int i = CHARGE_SLOT_1; i < NUM_CHARGE_SLOTS; i++) {
+            // access the item in each charging slot
+            ItemAccess itemAccess = ItemAccess.forHandlerIndex(itemStackHandler, i);
+            
+            // access the item's energy capability
+            EnergyHandler itemEnergy = itemAccess.getCapability(Capabilities.Energy.ITEM);
+
+            // move charge from the 
+            if (itemEnergy != null) {
+                EnergyHandlerUtil.move(this.energyStorage, itemEnergy, MAX_TRANSFER, null);
+            }
+        }
+
+
         level.scheduleTick(blockPos, blockState.getBlock(), 20);
     }
 
