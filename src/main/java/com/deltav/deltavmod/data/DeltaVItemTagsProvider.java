@@ -3,7 +3,6 @@ package com.deltav.deltavmod.data;
 import java.util.concurrent.CompletableFuture;
 
 import com.deltav.deltavmod.DeltaV;
-import com.deltav.deltavmod.block.ModBlocks;
 import com.deltav.deltavmod.item.ModItems;
 
 import net.minecraft.core.HolderLookup;

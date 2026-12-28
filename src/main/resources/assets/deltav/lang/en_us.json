@@ -84,6 +84,7 @@
   "item.deltav.rubberwood_chest_boat": "Rubberwood Boat with Chest",
 
   "item.deltav.zinc_battery": "Zinc Battery",
+  "tooltip.deltav.zinc_battery.tooltip": "Energy: %s/%s RF",
   "item.deltav.silica_dust": "Silica Dust",
   "item.deltav.silicon": "Silicon",
 
