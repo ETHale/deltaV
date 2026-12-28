@@ -75,7 +75,7 @@ public class BasicBatteryMenu extends AbstractContainerMenu {
         ItemStack originalStack = sourceStack.copy();
 
         if (index < BATTERY_INV) { // Source is player inventory slots
-            if (!moveItemStackTo(sourceStack, BATTERY_INV, BATTERY_INV+BATTERY_INV_SIZE-1, false)) { // If not move to battery slots...
+            if (!moveItemStackTo(sourceStack, BATTERY_INV, BATTERY_INV+BATTERY_INV_SIZE, false)) { // If not move to battery slots...
                 return ItemStack.EMPTY; // ...then abort
             }
         } else if (index < BATTERY_INV+BATTERY_INV_SIZE) { // Source is battery slots
