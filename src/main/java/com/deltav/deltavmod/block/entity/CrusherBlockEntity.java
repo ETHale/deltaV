@@ -2,14 +2,13 @@ package com.deltav.deltavmod.block.entity;
 
 import javax.annotation.Nullable;
 
-import com.deltav.deltavmod.screen.custom.CrusherMenu;
+import com.deltav.deltavmod.menu.CrusherMenu;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.Containers;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -17,59 +16,68 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 
-public class CrusherBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer {
-    public final ItemStackHandler itemHandler = new ItemStackHandler(2) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-            if(!level.isClientSide()) {
-                level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
-            }
-        }
-    };
+public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
 
-    private static final int INPUT_SLOT = 0;
-    private static final int OUTPUT_SLOT = 1;
+    public static final int INPUT_SLOT = 0;
+    public static final int OUTPUT_SLOT = 1;
+    public static final int NUM_SLOTS = 2;
 
-    private static final int[] INPUTS = new int[]{0};
-    private static final int[] OUTPUTS = new int[]{1};
-
-    protected final ContainerData data;
+    public static final int MENU_DATA_COUNT = 2; 
     private int progress = 0;
     private int maxProgress = 72;
 
     public CrusherBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CRUSHER_BE.get(), pos, blockState);
-        data = new ContainerData() {
-            @Override
-            public int get(int i) {
-                return switch(i) {
-                    case 0 -> progress;
-                    case 1 -> maxProgress;
-                    default -> 0;
-                };
-            }
-
-            @Override
-            public void set(int i, int value) {
-                switch(i) {
-                    case 0: progress = value;
-                    case 1: maxProgress = value;
-                }
-            }
-
-            @Override
-            public int getCount() {
-                return 2;
-            }
-        };
     }
+
+    public final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int i) {
+            return switch(i) {
+                case 0 -> progress;
+                case 1 -> maxProgress;
+                default -> 0;
+            };
+        }
+
+        @Override
+        public void set(int i, int value) {
+            switch(i) {
+                case 0: progress = value; break;
+                case 1: maxProgress = value; break;
+                default: break;
+            }
+        }
+
+        @Override
+        public int getCount() {
+            return MENU_DATA_COUNT;
+        }
+    };
+
+    public final ItemStacksResourceHandler itemStackHandler = new ItemStacksResourceHandler(2) {
+        @Override
+        protected void onContentsChanged(int slot, ItemStack previousContents) {
+            setChanged();
+        }
+
+        @Override
+        public boolean isValid(int slot, ItemResource resource) {
+            return switch(slot) {
+                case INPUT_SLOT -> true; // Any item can be input
+                default -> false; // Invalid slot index
+            };
+        }
+    };
 
     @Override
     @Nullable
@@ -79,7 +87,24 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider, Wor
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.deltav.crusher");
+        return Component.translatable("container.deltav.crusher");
+    }
+
+    private ItemStack getStackInSlot(int slot) {
+        int count = itemStackHandler.getAmountAsInt(slot);
+        return count > 0 ? itemStackHandler.getResource(slot).toStack(count) : ItemStack.EMPTY;
+    }
+
+    @Nullable
+    public ResourceHandler<ItemResource> getItemHandler(@Nullable Direction side) {
+        if (side == null) {
+            return null;
+        }
+        // choose which sides & slots hoppers interact with
+        return switch (side) {
+            case UP -> BlockEntityHelpers.insertionOnly(itemStackHandler, INPUT_SLOT, INPUT_SLOT+1); // slot 0
+            default -> BlockEntityHelpers.extractionOnly(itemStackHandler, OUTPUT_SLOT, OUTPUT_SLOT+1); // slot 1
+        };
     }
 
     /**
@@ -91,20 +116,21 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider, Wor
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-
+        if (!(level instanceof ServerLevel serverLevel)) { return; }
         // Drop items from internal ItemHandler
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
-            ItemStack stack = itemHandler.getStackInSlot(i);
+        for (int i = 0; i < NUM_SLOTS; i++) {
+            ItemStack stack = getStackInSlot(i);
             if (!stack.isEmpty()) {
-                Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), stack);
+                Block.popResource(serverLevel, pos, stack);
             }
         }
+        setChanged();
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        itemHandler.serialize(output);
+        itemStackHandler.serialize(output);
         output.putInt("crusher.progress", progress);
         output.putInt("crusher.max_progress", maxProgress);
     }
@@ -112,7 +138,7 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider, Wor
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        itemHandler.deserialize(input);
+        itemStackHandler.deserialize(input);
         progress = input.getIntOr("crusher.progress", 0);
         maxProgress = input.getIntOr("crusher.max_progress", maxProgress);
     }
@@ -125,7 +151,7 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider, Wor
 
         if(hasRecipe()) {
             increaseCraftingProgress();
-            setChanged(level, blockPos, blockState);
+            setChanged();
 
             if(hasCraftingFinished()) {
                 craftItem();
@@ -134,13 +160,48 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider, Wor
         } else {
             resetProgress();
         }
-    }    
+    }
+
+    // checks if the output slot can accept the result of the recipe
+    private boolean canAcceptOutput(ItemStack result) {
+        if (result.isEmpty()) {
+            return false;
+        }
+        
+        ItemStack currentOutput = getStackInSlot(OUTPUT_SLOT);
+        if (currentOutput.isEmpty()) {
+            return result.getCount() <= result.getMaxStackSize();
+        }
+
+        return ItemStack.isSameItemSameComponents(currentOutput, result)
+            && currentOutput.getCount() + result.getCount()
+            <= currentOutput.getMaxStackSize();
+    }
+
+    private void consumeOne(int slot) {
+        ItemStack stack = getStackInSlot(slot);
+        if (!stack.isEmpty()) {
+            stack.shrink(1);
+            setItemStack(slot, stack);
+        }
+    }
 
     private void craftItem() {
-        ItemStack output = new ItemStack(Items.FLINT, 4);
+        ItemStack result = new ItemStack(Items.FLINT, 4);
+    
+        if (!canAcceptOutput(result)) {
+            return;
+        }
 
-        itemHandler.extractItem(INPUT_SLOT, 1, false);
-        itemHandler.setStackInSlot(OUTPUT_SLOT, new ItemStack(output.getItem(), itemHandler.getStackInSlot(OUTPUT_SLOT).getCount() + output.getCount()));
+        ItemStack output = getStackInSlot(OUTPUT_SLOT);
+        if (output.isEmpty()) {
+            setItemStack(OUTPUT_SLOT, result);
+        } else {
+            output.grow(result.getCount());
+            setItemStack(OUTPUT_SLOT, output);
+        }    
+
+        consumeOne(INPUT_SLOT);
     }
 
     private boolean hasCraftingFinished() {
@@ -159,114 +220,25 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider, Wor
 
     private boolean hasRecipe() {
         ItemStack output = new ItemStack(Items.FLINT, 4);
-        return itemHandler.getStackInSlot(INPUT_SLOT).is(Items.GRAVEL) &&
+        return getStackInSlot(INPUT_SLOT).is(Items.GRAVEL) &&
             canInsertAmountIntoOutputSlot(output.getCount()) &&
             canInsertItemIntoOutputSlot(output);
     }
 
     private boolean canInsertItemIntoOutputSlot(ItemStack output) {
-        return itemHandler.getStackInSlot(OUTPUT_SLOT).isEmpty() ||
-            itemHandler.getStackInSlot(OUTPUT_SLOT).getItem() == output.getItem();
+        return getStackInSlot(OUTPUT_SLOT).isEmpty() ||
+            getStackInSlot(OUTPUT_SLOT).getItem() == output.getItem();
     }
 
     private boolean canInsertAmountIntoOutputSlot(int count) {
-        int maxCount = itemHandler.getStackInSlot(OUTPUT_SLOT).isEmpty() ? 64 : itemHandler.getStackInSlot(OUTPUT_SLOT).getMaxStackSize();
-        int currentCount = itemHandler.getStackInSlot(OUTPUT_SLOT).getCount();
+        int maxCount = getStackInSlot(OUTPUT_SLOT).isEmpty() ? 64 : getStackInSlot(OUTPUT_SLOT).getMaxStackSize();
+        int currentCount = getStackInSlot(OUTPUT_SLOT).getCount();
 
         return maxCount >= currentCount + count;
     }
 
-    // @Override
-    // public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-    //     return saveWithoutMetadata(registries);
-    // }
-
-    // @Nullable
-    // @Override
-    // public Packet<ClientGamePacketListener> getUpdatePacket() {
-    //     return ClientboundBlockEntityDataPacket.create(this);
-    // }
-
-    @Override
-    public int getContainerSize() {
-        return this.itemHandler.getSlots();
+    private void setItemStack(int slot, ItemStack stack) {
+        itemStackHandler.set(slot, ItemResource.of(stack), stack.getCount());
     }
 
-    @Override
-    public boolean isEmpty() {
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
-            if (!itemHandler.getStackInSlot(i).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    @Override
-    public ItemStack removeItem(int index, int count) {
-        ItemStack stack = itemHandler.getStackInSlot(index);
-        if (stack.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        ItemStack result = stack.split(count);
-        if (!result.isEmpty()) {
-            setChanged();
-        }
-        return result;
-    }
-
-    @Override
-    public ItemStack removeItemNoUpdate(int index) {
-        ItemStack stack = itemHandler.getStackInSlot(index);
-        if (stack.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        itemHandler.setStackInSlot(index, ItemStack.EMPTY);
-        return stack;
-    }
-
-    @Override
-    public void clearContent() {
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
-            itemHandler.setStackInSlot(i, ItemStack.EMPTY);
-        }
-    }
-
-    @Override
-    public boolean stillValid(Player player) {
-        if (this.level == null || this.level.getBlockEntity(this.worldPosition) != this) {
-            return false;
-        }
-        return player.distanceToSqr(
-            (double)this.worldPosition.getX() + 0.5D,
-            (double)this.worldPosition.getY() + 0.5D,
-            (double)this.worldPosition.getZ() + 0.5D
-        ) <= 64.0D;
-    }
-
-    @Override
-    public ItemStack getItem(int index) {
-        return this.itemHandler.getStackInSlot(index);
-    }
-
-    @Override
-    public void setItem(int index, ItemStack items) {
-        this.itemHandler.setStackInSlot(index, items);
-        setChanged();
-    }
-
-    @Override
-    public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
-        return direction == Direction.UP && index == INPUT_SLOT;
-    }
-
-    @Override
-    public boolean canTakeItemThroughFace(int index, ItemStack itemStack, Direction direction) {
-        return direction != Direction.UP && index == OUTPUT_SLOT;
-    }
-
-    @Override
-    public int[] getSlotsForFace(Direction side) {
-        return side == Direction.UP ? INPUTS : OUTPUTS;
-    }
 }

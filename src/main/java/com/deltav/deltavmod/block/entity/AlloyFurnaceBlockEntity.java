@@ -410,15 +410,15 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         
     public AlloyFurnaceBlockEntity(BlockPos pos, BlockState blockState) {
             super(ModBlockEntities.ALLOY_FURNACE_BE.get(), pos, blockState);
-        }
+    }
 
-        @Override
-        public Component getDisplayName() {
-            return Component.translatable("container.deltav.alloy_furnace");
-        }
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("container.deltav.alloy_furnace");
+    }
 
-        @Override
-        public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
-            return new AlloyFurnaceMenu(id, inventory, this, menuData);
-        }
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        return new AlloyFurnaceMenu(id, inventory, this, menuData);
+    }
 }
