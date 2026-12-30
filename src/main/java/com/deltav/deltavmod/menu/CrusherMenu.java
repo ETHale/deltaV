@@ -18,7 +18,7 @@ public class CrusherMenu extends AbstractContainerMenu {
 
     private final int PLAYER_INV = 0;
     private final int CRUSHER_INV = 36;
-    private final int CRUSHER_INV_SIZE = 2;
+    private final int CRUSHER_INV_SIZE = 10;
 
     public CrusherMenu(int id, Inventory inv, FriendlyByteBuf buf) {
         this(id, inv, (CrusherBlockEntity) inv.player.level().getBlockEntity(buf.readBlockPos()), new SimpleContainerData(CrusherBlockEntity.MENU_DATA_COUNT));
@@ -32,13 +32,18 @@ public class CrusherMenu extends AbstractContainerMenu {
         addStandardInventorySlots(inv, 8, 84);
 
         addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, CrusherBlockEntity.INPUT_SLOT, 54, 34));
-        addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, CrusherBlockEntity.OUTPUT_SLOT, 104, 34));
+        addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, CrusherBlockEntity.OUTPUT_SLOT_1, 100, 16));
+        addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, CrusherBlockEntity.OUTPUT_SLOT_2, 118, 16));
+        addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, CrusherBlockEntity.OUTPUT_SLOT_3, 136, 16));
+        addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, CrusherBlockEntity.OUTPUT_SLOT_4, 100, 34));
+        addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, CrusherBlockEntity.OUTPUT_SLOT_5, 118, 34));
+        addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, CrusherBlockEntity.OUTPUT_SLOT_6, 136, 34));
+        addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, CrusherBlockEntity.OUTPUT_SLOT_7, 100, 52));
+        addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, CrusherBlockEntity.OUTPUT_SLOT_8, 118, 52));
+        addSlot(new ResourceHandlerSlot(be.itemStackHandler, be.itemStackHandler::set, CrusherBlockEntity.OUTPUT_SLOT_9, 136, 52));
+
 
         addDataSlots(data);
-    }
-
-    public boolean isCrafting() {
-        return data.get(0) > 0;
     }
 
     public int getScaledArrowProgress(int arrowWidth) {
@@ -66,7 +71,7 @@ public class CrusherMenu extends AbstractContainerMenu {
         ItemStack originalStack = sourceStack.copy();
 
         if (index < CRUSHER_INV) { // Source is player inventory slots
-            if (!moveItemStackTo(sourceStack, CRUSHER_INV, CRUSHER_INV+CRUSHER_INV_SIZE-1, false)) { // If not move to crusher slots...
+            if (!moveItemStackTo(sourceStack, CRUSHER_INV, CRUSHER_INV+1, false)) { // If not move to crusher slots...
                 return ItemStack.EMPTY; // ...then abort
             }
         } else if (index < CRUSHER_INV+CRUSHER_INV_SIZE) { // Source is crusher slots

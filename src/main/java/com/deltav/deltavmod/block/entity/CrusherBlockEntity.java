@@ -36,8 +36,16 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
 
     public static final int INPUT_SLOT = 0;
-    public static final int OUTPUT_SLOT = 1;
-    public static final int NUM_SLOTS = 2;
+    public static final int OUTPUT_SLOT_1 = 1;
+    public static final int OUTPUT_SLOT_2 = 2;
+    public static final int OUTPUT_SLOT_3 = 3;
+    public static final int OUTPUT_SLOT_4 = 4;
+    public static final int OUTPUT_SLOT_5 = 5;
+    public static final int OUTPUT_SLOT_6 = 6;
+    public static final int OUTPUT_SLOT_7 = 7;
+    public static final int OUTPUT_SLOT_8 = 8;
+    public static final int OUTPUT_SLOT_9 = 9;
+    public static final int NUM_SLOTS = 10;
 
     public static final int MENU_DATA_COUNT = 2; 
     private int progress = 0;
@@ -80,7 +88,7 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         }
     };
 
-    public final ItemStacksResourceHandler itemStackHandler = new ItemStacksResourceHandler(2) {
+    public final ItemStacksResourceHandler itemStackHandler = new ItemStacksResourceHandler(NUM_SLOTS) {
         @Override
         protected void onContentsChanged(int slot, ItemStack previousContents) {
             setChanged();
@@ -119,7 +127,7 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         // choose which sides & slots hoppers interact with
         return switch (side) {
             case UP -> BlockEntityHelpers.insertionOnly(itemStackHandler, INPUT_SLOT, INPUT_SLOT+1); // slot 0
-            default -> BlockEntityHelpers.extractionOnly(itemStackHandler, OUTPUT_SLOT, OUTPUT_SLOT+1); // slot 1
+            default -> BlockEntityHelpers.extractionOnly(itemStackHandler, OUTPUT_SLOT_1, OUTPUT_SLOT_9+1); // slots 1-10
         };
     }
 
@@ -188,15 +196,60 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         if (result.isEmpty()) {
             return false;
         }
+
+        int remaining = result.getCount();
         
-        ItemStack currentOutput = getStackInSlot(OUTPUT_SLOT);
-        if (currentOutput.isEmpty()) {
-            return result.getCount() <= result.getMaxStackSize();
+        for (int slot = OUTPUT_SLOT_1; slot <= OUTPUT_SLOT_9; slot++) {
+            ItemStack currentOutput = getStackInSlot(slot);
+
+            // if target slot is empty
+            if (currentOutput.isEmpty()) {
+                remaining -= result.getMaxStackSize();
+            } else if (ItemStack.isSameItemSameComponents(currentOutput, result)) {
+                // if target slot is same item type, move as many as possible into that slot
+                remaining -= currentOutput.getMaxStackSize() - currentOutput.getCount();
+            }
+
+            if (remaining <= 0) {
+                return true;
+            }
         }
 
-        return ItemStack.isSameItemSameComponents(currentOutput, result)
-            && currentOutput.getCount() + result.getCount()
-            <= currentOutput.getMaxStackSize();
+        return false;
+    }
+
+    private void distributeResult(ItemStack result) {
+        int remaining = result.getCount();
+
+        for (int slot = OUTPUT_SLOT_1; slot <= OUTPUT_SLOT_9; slot++) {
+            ItemStack currentOutput = getStackInSlot(slot);
+
+            // if target slot is empty, fill it
+            if (currentOutput.isEmpty()) {
+                ItemStack portion = result.copy();
+                portion.setCount(remaining);
+                setItemStack(slot, portion);
+                return;
+            }
+            
+            // if target slot is same item type, move as many as possible
+            if (ItemStack.isSameItemSameComponents(currentOutput, result)) {
+                int moved = Math.min(
+                    remaining,
+                    currentOutput.getMaxStackSize() - currentOutput.getCount()
+                );
+
+                if (moved > 0) {
+                    currentOutput.grow(moved);
+                    setItemStack(slot, currentOutput);
+                    remaining -= moved;
+                }
+            }
+
+            if (remaining <= 0) {
+                return;
+            }
+        }
     }
 
     private void consumeOne(int slot) {
@@ -218,13 +271,7 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
             return;
         }
 
-        ItemStack output = getStackInSlot(OUTPUT_SLOT);
-        if (output.isEmpty()) {
-            setItemStack(OUTPUT_SLOT, result);
-        } else {
-            output.grow(result.getCount());
-            setItemStack(OUTPUT_SLOT, output);
-        }    
+        distributeResult(result);
 
         consumeOne(INPUT_SLOT);
     }

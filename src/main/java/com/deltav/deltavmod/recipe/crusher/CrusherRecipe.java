@@ -60,7 +60,7 @@ public record CrusherRecipe(Ingredient inputItem, ItemStackTemplate output) impl
 
     @Override
     public PlacementInfo placementInfo() {
-        return PlacementInfo.NOT_PLACEABLE;
+        return PlacementInfo.create(getIngredients());
     }
 
     @Override
