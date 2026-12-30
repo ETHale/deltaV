@@ -9,13 +9,13 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
-@EventBusSubscriber
+@EventBusSubscriber(modid = DeltaV.MODID, value = Dist.CLIENT)
 public class CrusherScreen extends AbstractContainerScreen<CrusherMenu>{
     private static final Identifier BG =
         Identifier.fromNamespaceAndPath(DeltaV.MODID, "textures/gui/crusher/crusher_gui.png");
