@@ -54,6 +54,13 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
     private int cookingProgress = 0;
     private int burnTimeRemaining = 0;
 
+    @Nullable
+    private ResourceKey<Recipe<?>> activeRecipeKey = null;
+
+    // codec to store active recipe
+    private static final Codec<ResourceKey<Recipe<?>>> RECIPE_KEY_CODEC =
+        ResourceKey.codec(Registries.RECIPE);
+
     // codec to store each recipe (aka each individual smelt operation)
     private static final Codec<Map<ResourceKey<Recipe<?>>, Integer>> RECIPES_USED_CODEC = 
         Codec.unboundedMap(ResourceKey.codec(Registries.RECIPE), Codec.INT);
@@ -211,6 +218,8 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public void serverTick(ServerLevel serverLevel) {
+        // TODO: Reset crafting progress if target recipe changes (only applicable when there is nothing in output slot)
+
         boolean wasBurning = burnTimeRemaining > 0;
 
         if (burnTimeRemaining > 0) {
@@ -230,18 +239,26 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         }
 
         if (!canCook) {
+            activeRecipeKey = null;
             cookingProgress = 0;
         } else {
             if (burnTimeRemaining == 0) {
                 startBurning(serverLevel);
             }
             if (burnTimeRemaining > 0) {
+                // check that we're still using the same recipe, otherwise reset progress
+                if (!recipeHolder.get().id().equals(activeRecipeKey)) {
+                    activeRecipeKey = recipeHolder.get().id();
+                    cookingProgress = 0;
+                }
                 cookingProgress++;
                 if (cookingProgress >= COOK_TIME_TICKS) {
                     craftRecipe(recipeHolder.get());
+                    activeRecipeKey = null;
                     cookingProgress = 0;
                 }
             } else {
+                activeRecipeKey = null;
                 cookingProgress = 0;
             }
         }
@@ -266,6 +283,9 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         output.putInt("alloy_furnace_cooking_progress", cookingProgress);
         output.putInt("alloy_furnace_burn_time", burnTimeRemaining);
         output.putInt("alloy_furnace_burn_time_total", burnTimeTotal);
+        if (activeRecipeKey != null) {
+            output.store("alloy_furnace_active_recipe", RECIPE_KEY_CODEC, activeRecipeKey);
+        }
         output.store("alloy_furnace_recipes_used", RECIPES_USED_CODEC, recipesUsed);
     }
 
@@ -276,6 +296,8 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
         cookingProgress = input.getIntOr("alloy_furnace_cooking_progress", 0);
         burnTimeRemaining = input.getIntOr("alloy_furnace_burn_time", 0);
         burnTimeTotal = input.getIntOr("alloy_furnace_burn_time_total", 0);
+        activeRecipeKey = input.read("alloy_furnace_active_recipe", RECIPE_KEY_CODEC)
+            .orElse(null);
         input.read("alloy_furnace_recipes_used", RECIPES_USED_CODEC).ifPresent(loaded -> {
             recipesUsed.clear();
             recipesUsed.putAll(loaded);

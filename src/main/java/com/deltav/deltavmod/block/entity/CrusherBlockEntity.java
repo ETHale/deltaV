@@ -8,10 +8,13 @@ import com.deltav.deltavmod.menu.CrusherMenu;
 import com.deltav.deltavmod.recipe.ModRecipes;
 import com.deltav.deltavmod.recipe.crusher.CrusherRecipe;
 import com.deltav.deltavmod.recipe.crusher.CrusherRecipeInput;
+import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -19,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -38,6 +42,14 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
     public static final int MENU_DATA_COUNT = 2; 
     private int progress = 0;
     private int maxProgress = 72;
+
+    @Nullable
+    private ResourceKey<Recipe<?>> activeRecipeKey = null;
+
+    // need to persist the active recipe so we don't lose progress
+    // when reloading the block/world
+    private static final Codec<ResourceKey<Recipe<?>>> RECIPE_KEY_CODEC =
+        ResourceKey.codec(Registries.RECIPE);
 
     public CrusherBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CRUSHER_BE.get(), pos, blockState);
@@ -139,16 +151,21 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         itemStackHandler.serialize(output);
-        output.putInt("crusher.progress", progress);
-        output.putInt("crusher.max_progress", maxProgress);
+        output.putInt("crusher_progress", progress);
+        output.putInt("crusher_max_progress", maxProgress);
+        if (activeRecipeKey != null) {
+            output.store("crusher_active_recipe", RECIPE_KEY_CODEC, activeRecipeKey);
+        }
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         itemStackHandler.deserialize(input);
-        progress = input.getIntOr("crusher.progress", 0);
-        maxProgress = input.getIntOr("crusher.max_progress", maxProgress);
+        progress = input.getIntOr("crusher_progress", 0);
+        maxProgress = input.getIntOr("crusher_max_progress", maxProgress);
+        activeRecipeKey = input.read("crusher_active_recipe", RECIPE_KEY_CODEC)
+            .orElse(null);
     }
 
     // checks if a valid recipe exists for the current input item
@@ -213,7 +230,6 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     public void serverTick(ServerLevel serverLevel) {
-
         Optional<RecipeHolder<CrusherRecipe>> recipeHolder = findRecipe();
         boolean canCrush = false;
         // check if the recipe exists and if the output slot can accept the result
@@ -226,14 +242,27 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         }
 
         if (!canCrush) {
+            activeRecipeKey = null;
             progress = 0;
         } else {
+            /** 
+             * before progressing, check that the found recipe (based on what's
+             * currently in the input slot) is the same as the recipe from
+             * the last tick. If not, reset progress and assign new active recipe.
+            */ 
+            if (!recipeHolder.get().id().equals(activeRecipeKey)) {
+                activeRecipeKey = recipeHolder.get().id();
+                progress = 0;
+            }
             progress++;
             if (progress >= maxProgress) {
                 craftRecipe(recipeHolder.get());
+                activeRecipeKey = null;
                 progress = 0;
             }
         }
+
+        setChanged();
     }
 
 }
