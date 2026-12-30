@@ -12,7 +12,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
 /**
- * Adds a recipe builder for our custom Alloy Furnace recipe type.
+ * Adds a recipe builder for our custom Crusher recipe type.
  * Should do this whenever we make a new TYPE of recipe that isn't in Vanilla,
  * as it means we can keep the call in RecipeProvider shorter and
  * similar in structure to the Vanilla recipe builders.
