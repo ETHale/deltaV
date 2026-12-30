@@ -544,7 +544,14 @@ public class DeltaVRecipeProvider extends RecipeProvider{
             Ingredient.of(Items.COAL),
             new ItemStackTemplate(ModItems.STEEL_INGOT, 1, DataComponentPatch.EMPTY),
             0.7F
-        ).save(this.output, "steel_from_alloy_furnace");
+        ).save(this.output, "steel_from_alloying_iron_and_coal");
+
+        AlloyFurnaceRecipeBuilder.create(
+            Ingredient.of(Items.IRON_INGOT),
+            Ingredient.of(ModItems.COBALT_INGOT),
+            new ItemStackTemplate(ModItems.STEEL_INGOT, 2, DataComponentPatch.EMPTY),
+            1.4F
+        ).save(this.output, "steel_from_alloying_iron_and_cobalt");
 
         // Crusher recipes
         // CRUSHER BLOCK CRAFTING RECIPE NEEDS TO GO HERE

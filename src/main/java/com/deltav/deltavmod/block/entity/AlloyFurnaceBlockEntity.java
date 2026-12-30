@@ -218,8 +218,6 @@ public class AlloyFurnaceBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public void serverTick(ServerLevel serverLevel) {
-        // TODO: Reset crafting progress if target recipe changes (only applicable when there is nothing in output slot)
-
         boolean wasBurning = burnTimeRemaining > 0;
 
         if (burnTimeRemaining > 0) {
