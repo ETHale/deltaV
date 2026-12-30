@@ -545,6 +545,22 @@ public class DeltaVRecipeProvider extends RecipeProvider{
             new ItemStackTemplate(ModItems.STEEL_INGOT, 1, DataComponentPatch.EMPTY),
             0.7F
         ).save(this.output, "steel_from_alloy_furnace");
+
+        // Crusher recipes
+        // CRUSHER BLOCK CRAFTING RECIPE NEEDS TO GO HERE
+
+
+
+
+        CrusherRecipeBuilder.create(
+            Ingredient.of(Items.GRAVEL),
+            new ItemStackTemplate(Items.FLINT, 4, DataComponentPatch.EMPTY)
+        ).save(this.output, "flint_from_crushing_gravel");
+
+        CrusherRecipeBuilder.create(
+            Ingredient.of(Items.COBBLESTONE),
+            new ItemStackTemplate(Items.SAND, 1, DataComponentPatch.EMPTY)
+        ).save(this.output, "sand_from_crushing_cobblestone");
     }
 
     @EventBusSubscriber(modid = DeltaV.MODID, value = Dist.CLIENT)

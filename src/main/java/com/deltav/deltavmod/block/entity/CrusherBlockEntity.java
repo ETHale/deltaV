@@ -1,8 +1,13 @@
 package com.deltav.deltavmod.block.entity;
 
+import java.util.Optional;
+
 import javax.annotation.Nullable;
 
 import com.deltav.deltavmod.menu.CrusherMenu;
+import com.deltav.deltavmod.recipe.ModRecipes;
+import com.deltav.deltavmod.recipe.crusher.CrusherRecipe;
+import com.deltav.deltavmod.recipe.crusher.CrusherRecipeInput;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,8 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -107,6 +111,10 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         };
     }
 
+    private void setItemStack(int slot, ItemStack stack) {
+        itemStackHandler.set(slot, ItemResource.of(stack), stack.getCount());
+    }
+
     /**
      * Handle block removal, drop all items from internal inventory
      *
@@ -143,23 +151,19 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         maxProgress = input.getIntOr("crusher.max_progress", maxProgress);
     }
 
-
-    public void tick(Level level, BlockPos blockPos, BlockState blockState) {
-        if (level.isClientSide()) {
-            return; // Only run on server side
+    // checks if a valid recipe exists for the current input item
+    private Optional<RecipeHolder<CrusherRecipe>> findRecipe() {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return Optional.empty();
         }
 
-        if(hasRecipe()) {
-            increaseCraftingProgress();
-            setChanged();
+        CrusherRecipeInput recipeInput = new CrusherRecipeInput(
+            getStackInSlot(INPUT_SLOT)
+        );
 
-            if(hasCraftingFinished()) {
-                craftItem();
-                resetProgress();
-            }
-        } else {
-            resetProgress();
-        }
+        return serverLevel.recipeAccess().getRecipeFor(
+            ModRecipes.CRUSHER_TYPE.get(), recipeInput, serverLevel
+        );
     }
 
     // checks if the output slot can accept the result of the recipe
@@ -186,9 +190,13 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         }
     }
 
-    private void craftItem() {
-        ItemStack result = new ItemStack(Items.FLINT, 4);
-    
+    private void craftRecipe(RecipeHolder<CrusherRecipe> recipeHolder) {
+        CrusherRecipe recipe = recipeHolder.value();
+        CrusherRecipeInput recipeInput = new CrusherRecipeInput(
+            getStackInSlot(INPUT_SLOT)
+        );
+        ItemStack result = recipe.assemble(recipeInput);
+
         if (!canAcceptOutput(result)) {
             return;
         }
@@ -204,41 +212,28 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         consumeOne(INPUT_SLOT);
     }
 
-    private boolean hasCraftingFinished() {
-        return this.progress >= this.maxProgress;
-    }
+    public void serverTick(ServerLevel serverLevel) {
 
-    private void resetProgress() {
-        progress = 0;
-        maxProgress = 72;
-        setChanged();
-    }
+        Optional<RecipeHolder<CrusherRecipe>> recipeHolder = findRecipe();
+        boolean canCrush = false;
+        // check if the recipe exists and if the output slot can accept the result
+        if (recipeHolder.isPresent()) {
+            CrusherRecipe recipe = recipeHolder.get().value();
+            CrusherRecipeInput recipeInput = new CrusherRecipeInput(
+                getStackInSlot(INPUT_SLOT)
+            );
+            canCrush = canAcceptOutput(recipe.assemble(recipeInput));
+        }
 
-    private void increaseCraftingProgress() {
-        progress++;
-    }
-
-    private boolean hasRecipe() {
-        ItemStack output = new ItemStack(Items.FLINT, 4);
-        return getStackInSlot(INPUT_SLOT).is(Items.GRAVEL) &&
-            canInsertAmountIntoOutputSlot(output.getCount()) &&
-            canInsertItemIntoOutputSlot(output);
-    }
-
-    private boolean canInsertItemIntoOutputSlot(ItemStack output) {
-        return getStackInSlot(OUTPUT_SLOT).isEmpty() ||
-            getStackInSlot(OUTPUT_SLOT).getItem() == output.getItem();
-    }
-
-    private boolean canInsertAmountIntoOutputSlot(int count) {
-        int maxCount = getStackInSlot(OUTPUT_SLOT).isEmpty() ? 64 : getStackInSlot(OUTPUT_SLOT).getMaxStackSize();
-        int currentCount = getStackInSlot(OUTPUT_SLOT).getCount();
-
-        return maxCount >= currentCount + count;
-    }
-
-    private void setItemStack(int slot, ItemStack stack) {
-        itemStackHandler.set(slot, ItemResource.of(stack), stack.getCount());
+        if (!canCrush) {
+            progress = 0;
+        } else {
+            progress++;
+            if (progress >= maxProgress) {
+                craftRecipe(recipeHolder.get());
+                progress = 0;
+            }
+        }
     }
 
 }
