@@ -128,11 +128,11 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         }
         // choose which sides & slots hoppers interact with
         return switch (side) {
-            case UP -> BlockEntityHelpers.insertionOnly(itemStackHandler, INPUT_SLOT, INPUT_SLOT+1); // slot 0
-            default -> BlockEntityHelpers.extractionOnly(itemStackHandler, OUTPUT_SLOT_1, OUTPUT_SLOT_9+1); // slots 1-10
+            case DOWN -> BlockEntityHelpers.extractionOnly(itemStackHandler, OUTPUT_SLOT_1, OUTPUT_SLOT_9+1); // slots 1-10
+            default -> BlockEntityHelpers.insertionOnly(itemStackHandler, INPUT_SLOT, INPUT_SLOT+1); // slot 0
         };
     }
-
+    
     private void setItemStack(int slot, ItemStack stack) {
         itemStackHandler.set(slot, ItemResource.of(stack), stack.getCount());
     }
