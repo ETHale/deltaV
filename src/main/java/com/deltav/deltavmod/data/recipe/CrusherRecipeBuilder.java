@@ -1,13 +1,15 @@
 package com.deltav.deltavmod.data.recipe;
 
+import java.util.List;
+
 import com.deltav.deltavmod.DeltaV;
+import com.deltav.deltavmod.recipe.crusher.CrusherOutput;
 import com.deltav.deltavmod.recipe.crusher.CrusherRecipe;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
@@ -21,17 +23,19 @@ import net.minecraft.world.item.crafting.Recipe;
  */
 public final class CrusherRecipeBuilder {
     private final Ingredient input;
-    private final ItemStackTemplate result;
+    private final List<CrusherOutput> results;
 
-    private CrusherRecipeBuilder(Ingredient input, ItemStackTemplate result) {
+    private CrusherRecipeBuilder(Ingredient input, List<CrusherOutput> results) {
         this.input = input;
-        this.result = result;
+        this.results = results;
     }
 
     public static CrusherRecipeBuilder create(
-        Ingredient input, ItemStackTemplate result
+        // this means we can call the method with varargs, so it can take
+        // as many results as we provide it
+        Ingredient input, CrusherOutput... results
     ) {
-        return new CrusherRecipeBuilder(input, result);
+        return new CrusherRecipeBuilder(input, List.of(results));
     }
 
     public void save(RecipeOutput output, String recipeId) {
@@ -42,7 +46,7 @@ public final class CrusherRecipeBuilder {
 
         output.accept(
             recipeKey,
-            new CrusherRecipe(input, result),
+            new CrusherRecipe(input, results),
             null
         );
     }

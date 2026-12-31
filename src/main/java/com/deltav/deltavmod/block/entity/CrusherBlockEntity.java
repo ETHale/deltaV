@@ -1,5 +1,7 @@
 package com.deltav.deltavmod.block.entity;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import javax.annotation.Nullable;
@@ -191,63 +193,95 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         );
     }
 
-    // checks if the output slot can accept the result of the recipe
-    private boolean canAcceptOutput(ItemStack result) {
-        if (result.isEmpty()) {
-            return false;
-        }
+    // checks if the output slots can accept the results of the recipe
+    private boolean canAcceptOutput(List<ItemStack> results) {
 
-        int remaining = result.getCount();
-        
-        for (int slot = OUTPUT_SLOT_1; slot <= OUTPUT_SLOT_9; slot++) {
-            ItemStack currentOutput = getStackInSlot(slot);
-
-            // if target slot is empty
-            if (currentOutput.isEmpty()) {
-                remaining -= result.getMaxStackSize();
-            } else if (ItemStack.isSameItemSameComponents(currentOutput, result)) {
-                // if target slot is same item type, move as many as possible into that slot
-                remaining -= currentOutput.getMaxStackSize() - currentOutput.getCount();
-            }
-
-            if (remaining <= 0) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void distributeResult(ItemStack result) {
-        int remaining = result.getCount();
+        // clone the current output slots so we can simulate adding items
+        List<ItemStack> outputSlots = new ArrayList<>(9);
 
         for (int slot = OUTPUT_SLOT_1; slot <= OUTPUT_SLOT_9; slot++) {
-            ItemStack currentOutput = getStackInSlot(slot);
+            outputSlots.add(getStackInSlot(slot));
+        }
 
-            // if target slot is empty, fill it
-            if (currentOutput.isEmpty()) {
-                ItemStack portion = result.copy();
-                portion.setCount(remaining);
-                setItemStack(slot, portion);
-                return;
-            }
+        outer:
+        for (int i = 0; i < results.size(); i++) {
+            ItemStack result = results.get(i);
+
+            int remaining = result.getCount();
             
-            // if target slot is same item type, move as many as possible
-            if (ItemStack.isSameItemSameComponents(currentOutput, result)) {
-                int moved = Math.min(
-                    remaining,
-                    currentOutput.getMaxStackSize() - currentOutput.getCount()
-                );
+            for (int slot = 0; slot < outputSlots.size(); slot++) {
+                ItemStack currentOutput = outputSlots.get(slot);
 
-                if (moved > 0) {
-                    currentOutput.grow(moved);
-                    setItemStack(slot, currentOutput);
-                    remaining -= moved;
+                if (currentOutput.isEmpty()) {
+                    ItemStack portion = result.copy();
+                    portion.setCount(remaining);
+                    outputSlots.set(slot, portion);
+                    continue outer;
+                }
+                
+                // if target slot is same item type, move as many as possible
+                if (ItemStack.isSameItemSameComponents(currentOutput, result)) {
+                    int moved = Math.min(
+                        remaining,
+                        currentOutput.getMaxStackSize() - currentOutput.getCount()
+                    );
+
+                    if (moved > 0) {
+                        currentOutput.grow(moved);
+                        outputSlots.set(slot, currentOutput);
+                        remaining -= moved;
+                    }
+                }
+                if (remaining <= 0) {
+                    // once we've assigned all of one item, move to the next item, not just the next slot
+                    continue outer;
                 }
             }
 
-            if (remaining <= 0) {
-                return;
+            // if we check all slots and one of the items can't go, fail the whole check
+            return false;
+        }
+
+        // if we make it through all items without failing, we must pass
+        return true;
+    }
+
+    private void distributeResult(List<ItemStack> results) {
+        outer:
+        for (int i = 0; i < results.size(); i++) {
+
+            ItemStack result = results.get(i);
+
+            int remaining = result.getCount();
+
+            for (int slot = OUTPUT_SLOT_1; slot <= OUTPUT_SLOT_9; slot++) {
+                ItemStack currentOutput = getStackInSlot(slot);
+
+                // if target slot is empty, fill it
+                if (currentOutput.isEmpty()) {
+                    ItemStack portion = result.copy();
+                    portion.setCount(remaining);
+                    setItemStack(slot, portion);
+                    continue outer;
+                }
+                
+                // if target slot is same item type, move as many as possible
+                if (ItemStack.isSameItemSameComponents(currentOutput, result)) {
+                    int moved = Math.min(
+                        remaining,
+                        currentOutput.getMaxStackSize() - currentOutput.getCount()
+                    );
+
+                    if (moved > 0) {
+                        currentOutput.grow(moved);
+                        setItemStack(slot, currentOutput);
+                        remaining -= moved;
+                    }
+                }
+
+                if (remaining <= 0) {
+                    continue outer;
+                }
             }
         }
     }
@@ -260,18 +294,17 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         }
     }
 
-    private void craftRecipe(RecipeHolder<CrusherRecipe> recipeHolder) {
+    private void craftRecipe(RecipeHolder<CrusherRecipe> recipeHolder, ServerLevel serverLevel) {
         CrusherRecipe recipe = recipeHolder.value();
-        CrusherRecipeInput recipeInput = new CrusherRecipeInput(
-            getStackInSlot(INPUT_SLOT)
-        );
-        ItemStack result = recipe.assemble(recipeInput);
 
-        if (!canAcceptOutput(result)) {
+        // use the server's inbuilt randomiser to roll % chance outputs
+        List<ItemStack> results = recipe.rollOutputs(serverLevel.getRandom());
+
+        if (!canAcceptOutput(results)) {
             return;
         }
 
-        distributeResult(result);
+        distributeResult(results);
 
         consumeOne(INPUT_SLOT);
     }
@@ -282,10 +315,8 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
         // check if the recipe exists and if the output slot can accept the result
         if (recipeHolder.isPresent()) {
             CrusherRecipe recipe = recipeHolder.get().value();
-            CrusherRecipeInput recipeInput = new CrusherRecipeInput(
-                getStackInSlot(INPUT_SLOT)
-            );
-            canCrush = canAcceptOutput(recipe.assemble(recipeInput));
+
+            canCrush = canAcceptOutput(recipe.listOutputs());
         }
 
         if (!canCrush) {
@@ -303,7 +334,7 @@ public class CrusherBlockEntity extends BlockEntity implements MenuProvider {
             }
             progress++;
             if (progress >= maxProgress) {
-                craftRecipe(recipeHolder.get());
+                craftRecipe(recipeHolder.get(), serverLevel);
                 activeRecipeKey = null;
                 progress = 0;
             }

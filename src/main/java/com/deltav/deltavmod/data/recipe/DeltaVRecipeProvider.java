@@ -5,6 +5,7 @@ import java.util.concurrent.CompletableFuture;
 import com.deltav.deltavmod.DeltaV;
 import com.deltav.deltavmod.block.ModBlocks;
 import com.deltav.deltavmod.item.ModItems;
+import com.deltav.deltavmod.recipe.crusher.CrusherOutput;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
@@ -561,13 +562,30 @@ public class DeltaVRecipeProvider extends RecipeProvider{
 
         CrusherRecipeBuilder.create(
             Ingredient.of(Items.GRAVEL),
-            new ItemStackTemplate(Items.FLINT, 4, DataComponentPatch.EMPTY)
+            new CrusherOutput(new ItemStackTemplate(Items.FLINT, 4, DataComponentPatch.EMPTY),
+            1.0F)
         ).save(this.output, "flint_from_crushing_gravel");
 
         CrusherRecipeBuilder.create(
             Ingredient.of(Items.COBBLESTONE),
-            new ItemStackTemplate(Items.SAND, 1, DataComponentPatch.EMPTY)
+            new CrusherOutput(new ItemStackTemplate(Items.SAND, 1, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(Items.FLINT, 1, DataComponentPatch.EMPTY),
+            0.1F),
+            new CrusherOutput(new ItemStackTemplate(Items.DIAMOND, 1, DataComponentPatch.EMPTY),
+            0.001F)
         ).save(this.output, "sand_from_crushing_cobblestone");
+
+        /** REACTIVATE WHEN WE HAVE IRON DUST, TO REPLACE IRON INGOTS
+        CrusherRecipeBuilder.create(
+            Ingredient.of(Items.IRON_ORE),
+            new CrusherOutput(new ItemStackTemplate(Items.COBBLESTONE, 1, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(Items.IRON_INGOT, 2, DataComponentPatch.EMPTY),
+            1.0F)
+        ).save(this.output, "iron_from_crushing_iron_ore");
+        */
+
     }
 
     @EventBusSubscriber(modid = DeltaV.MODID, value = Dist.CLIENT)
