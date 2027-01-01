@@ -3,6 +3,7 @@
   "itemGroup.deltav_items": "DeltaV Items",
   "block.deltav.example_block": "Example Block",
   "item.deltav.example_item": "Example Item",
+  "item.deltav.crushed_iron": "Crushed Iron",
   "block.deltav.steel_block": "Block of Steel",
   "block.deltav.alloy_furnace": "Alloy Furnace",
   "item.deltav.steel_ingot": "Steel Ingot",
@@ -13,12 +14,14 @@
   "block.deltav.raw_zinc_block": "Block of Raw Zinc",
   "item.deltav.zinc_ingot": "Zinc Ingot",
   "item.deltav.raw_zinc": "Raw Zinc",
+  "item.deltav.crushed_zinc": "Crushed Zinc",
   "block.deltav.cobalt_block": "Block of Cobalt",
   "block.deltav.cobalt_ore": "Cobalt Ore",
   "block.deltav.deepslate_cobalt_ore": "Deepslate Cobalt Ore",
   "block.deltav.raw_cobalt_block": "Block of Raw Cobalt",
   "item.deltav.cobalt_ingot": "Cobalt Ingot",
   "item.deltav.raw_cobalt": "Raw Cobalt",
+  "item.deltav.crushed_cobalt": "Crushed Cobalt",
 
   "block.deltav.prismium_block": "Block of Prismium",
 
