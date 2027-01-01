@@ -134,11 +134,14 @@ public class ModItems {
     public static final DeferredItem<BlockItem> COAGULATED_LATEX_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("coagulated_latex_block", ModBlocks.COAGULATED_LATEX_BLOCK);
 
     public static final DeferredItem<Item> COAGULATED_LATEX = ITEMS.registerSimpleItem("coagulated_latex");
+    public static final DeferredItem<Item> CRUSHED_IRON = ITEMS.registerSimpleItem("crushed_iron");
     public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
     public static final DeferredItem<Item> ZINC_INGOT = ITEMS.registerSimpleItem("zinc_ingot");
     public static final DeferredItem<Item> RAW_ZINC = ITEMS.registerSimpleItem("raw_zinc");
+    public static final DeferredItem<Item> CRUSHED_ZINC = ITEMS.registerSimpleItem("crushed_zinc");
     public static final DeferredItem<Item> COBALT_INGOT = ITEMS.registerSimpleItem("cobalt_ingot");
     public static final DeferredItem<Item> RAW_COBALT = ITEMS.registerSimpleItem("raw_cobalt");
+    public static final DeferredItem<Item> CRUSHED_COBALT = ITEMS.registerSimpleItem("crushed_cobalt");
     public static final DeferredItem<Item> ZINC_BATTERY = ITEMS.registerSimpleItem("zinc_battery");
     public static final DeferredItem<Item> SILICA_DUST = ITEMS.registerSimpleItem("silica_dust");
     public static final DeferredItem<Item> SILICON = ITEMS.registerSimpleItem("silicon");

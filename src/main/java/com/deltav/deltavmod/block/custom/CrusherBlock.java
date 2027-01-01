@@ -7,6 +7,7 @@ import com.deltav.deltavmod.block.entity.ModBlockEntities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -45,17 +46,17 @@ public class CrusherBlock extends Block implements EntityBlock {
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if(level.isClientSide()) {
             return null;
         }
 
         // This outer if statement mimicks BaseEntityBlock::createTickerHelper
         // It checks that the server and client BE type are the same
-        if (blockEntityType == ModBlockEntities.CRUSHER_BE.get()) {
-            return (level1, pos, state1, blockEntity) -> {
+        if (type == ModBlockEntities.CRUSHER_BE.get()) {
+            return (serverLevel, pos, blockState, blockEntity) -> {
                 if (blockEntity instanceof CrusherBlockEntity crusher) {
-                    crusher.tick(level1, pos, state1);
+                    crusher.serverTick((ServerLevel) serverLevel);
                 }
             };
         }

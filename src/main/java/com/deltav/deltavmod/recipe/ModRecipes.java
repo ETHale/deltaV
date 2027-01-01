@@ -2,6 +2,7 @@ package com.deltav.deltavmod.recipe;
 
 import com.deltav.deltavmod.DeltaV;
 import com.deltav.deltavmod.recipe.alloyfurnace.AlloyFurnaceRecipe;
+import com.deltav.deltavmod.recipe.crusher.CrusherRecipe;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -19,6 +20,8 @@ public class ModRecipes {
     public static final DeferredRegister<RecipeType<?>> TYPES = 
         DeferredRegister.create(Registries.RECIPE_TYPE, DeltaV.MODID);
     
+    
+    // ALLOY FURNACE
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AlloyFurnaceRecipe>> ALLOY_FURNACE_SERIALIZER =
         SERIALIZERS.register("alloy_furnace", () -> new RecipeSerializer<>(
             AlloyFurnaceRecipe.CODEC, AlloyFurnaceRecipe.STREAM_CODEC
@@ -28,6 +31,19 @@ public class ModRecipes {
             @Override
             public String toString() {
                 return "alloy_furnace";
+            }
+        });
+
+    // CRUSHER
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CrusherRecipe>> CRUSHER_SERIALIZER =
+        SERIALIZERS.register("crusher", () -> new RecipeSerializer<>(
+            CrusherRecipe.CODEC, CrusherRecipe.STREAM_CODEC
+        ));
+    public static final DeferredHolder<RecipeType<?>, RecipeType<CrusherRecipe>> CRUSHER_TYPE =
+        TYPES.register("crusher", () -> new RecipeType<CrusherRecipe>() {
+            @Override
+            public String toString() {
+                return "crusher";
             }
         });
 

@@ -1,7 +1,6 @@
 package com.deltav.deltavmod.menu;
 
 import com.deltav.deltavmod.DeltaV;
-import com.deltav.deltavmod.screen.custom.CrusherMenu;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;

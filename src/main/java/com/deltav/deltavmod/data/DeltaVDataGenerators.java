@@ -7,6 +7,7 @@ import com.deltav.deltavmod.DeltaV;
 import com.deltav.deltavmod.block.ModBlocks;
 import com.deltav.deltavmod.block.energy.cable.modelstate.CableBlockStateModel;
 import com.deltav.deltavmod.block.entity.AlloyFurnaceBlockEntity;
+import com.deltav.deltavmod.block.entity.CrusherBlockEntity;
 import com.deltav.deltavmod.block.entity.FractionatorBlockEntity;
 import com.deltav.deltavmod.block.entity.ModBlockEntities;
 import com.deltav.deltavmod.entity.ModEntityTypes;
@@ -16,7 +17,7 @@ import com.deltav.deltavmod.particle.LatexDripParticleProvider;
 import com.deltav.deltavmod.particle.ModParticleDescriptionProvider;
 import com.deltav.deltavmod.particle.ModParticlesTypes;
 import com.deltav.deltavmod.particle.SteamParticleProvider;
-import com.deltav.deltavmod.screen.custom.CrusherScreen;
+import com.deltav.deltavmod.screen.CrusherScreen;
 import com.deltav.deltavmod.sound.ModSoundDefinitionsProvider;
 import com.deltav.deltavmod.item.ModItems;
 
@@ -95,6 +96,11 @@ public class DeltaVDataGenerators {
             ModBlockEntities.ALLOY_FURNACE_BE.get(), 
             AlloyFurnaceBlockEntity::getItemHandler
         );
+        event.registerBlockEntity(
+            Capabilities.Item.BLOCK, 
+            ModBlockEntities.CRUSHER_BE.get(), 
+            CrusherBlockEntity::getItemHandler
+        );
 
         // Register that the Fractionator block entity has a fluid handler capability.
         event.registerBlockEntity(
@@ -119,12 +125,6 @@ public class DeltaVDataGenerators {
                 4000
             ), ModItems.BARREL.get()
         );
-    }
-
-    @SubscribeEvent
-    public static void registerScreens(RegisterMenuScreensEvent event) {
-        // SFI: This could be moved into CrusherScreen class
-        event.register(ModMenus.CRUSHER_MENU.get(), CrusherScreen::new);
     }
 
     @SubscribeEvent

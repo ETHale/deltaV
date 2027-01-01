@@ -5,6 +5,7 @@ import java.util.concurrent.CompletableFuture;
 import com.deltav.deltavmod.DeltaV;
 import com.deltav.deltavmod.block.ModBlocks;
 import com.deltav.deltavmod.item.ModItems;
+import com.deltav.deltavmod.recipe.crusher.CrusherOutput;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
@@ -544,7 +545,112 @@ public class DeltaVRecipeProvider extends RecipeProvider{
             Ingredient.of(Items.COAL),
             new ItemStackTemplate(ModItems.STEEL_INGOT, 1, DataComponentPatch.EMPTY),
             0.7F
-        ).save(this.output, "steel_from_alloy_furnace");
+        ).save(this.output, "steel_from_alloying_iron_and_coal");
+
+        AlloyFurnaceRecipeBuilder.create(
+            Ingredient.of(Items.IRON_INGOT),
+            Ingredient.of(ModItems.COBALT_INGOT),
+            new ItemStackTemplate(ModItems.STEEL_INGOT, 2, DataComponentPatch.EMPTY),
+            1.4F
+        ).save(this.output, "steel_from_alloying_iron_and_cobalt");
+
+        // Crusher recipes
+        // CRUSHER BLOCK CRAFTING RECIPE NEEDS TO GO HERE
+
+
+
+
+        CrusherRecipeBuilder.create(
+            Ingredient.of(Items.GRAVEL),
+            new CrusherOutput(new ItemStackTemplate(Items.FLINT, 4, DataComponentPatch.EMPTY),
+            1.0F)
+        ).save(this.output, "flint_from_crushing_gravel");
+
+        CrusherRecipeBuilder.create(
+            Ingredient.of(Items.COBBLESTONE),
+            new CrusherOutput(new ItemStackTemplate(Items.SAND, 1, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(Items.FLINT, 1, DataComponentPatch.EMPTY),
+            0.1F),
+            new CrusherOutput(new ItemStackTemplate(Items.DIAMOND, 1, DataComponentPatch.EMPTY),
+            0.001F)
+        ).save(this.output, "sand_from_crushing_cobblestone");
+
+        // Crushed iron
+        CrusherRecipeBuilder.create(
+            Ingredient.of(Items.IRON_ORE),
+            new CrusherOutput(new ItemStackTemplate(ModItems.CRUSHED_IRON, 2, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(Items.COBBLESTONE, 1, DataComponentPatch.EMPTY),
+            0.25F)
+        ).save(this.output, "crushed_iron_from_crushing_iron_ore");
+
+        CrusherRecipeBuilder.create(
+            Ingredient.of(Items.DEEPSLATE_IRON_ORE),
+            new CrusherOutput(new ItemStackTemplate(ModItems.CRUSHED_IRON, 2, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(Items.DEEPSLATE, 1, DataComponentPatch.EMPTY),
+            0.25F)
+        ).save(this.output, "crushed_iron_from_crushing_deepslate_iron_ore");
+
+        CrusherRecipeBuilder.create(
+            Ingredient.of(ModItems.KIMBERLITE_IRON_ORE_ITEM),
+            new CrusherOutput(new ItemStackTemplate(ModItems.CRUSHED_IRON, 2, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(ModItems.KIMBERLITE_ITEM, 1, DataComponentPatch.EMPTY),
+            0.25F)
+        ).save(this.output, "crushed_iron_from_crushing_kimberlite_iron_ore");
+
+        // Crushed zinc
+        CrusherRecipeBuilder.create(
+            Ingredient.of(ModItems.ZINC_ORE_ITEM),
+            new CrusherOutput(new ItemStackTemplate(ModItems.CRUSHED_ZINC, 2, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(Items.COBBLESTONE, 1, DataComponentPatch.EMPTY),
+            0.25F)
+        ).save(this.output, "crushed_zinc_from_crushing_zinc_ore");
+
+        CrusherRecipeBuilder.create(
+            Ingredient.of(ModItems.DEEPSLATE_ZINC_ORE_ITEM),
+            new CrusherOutput(new ItemStackTemplate(ModItems.CRUSHED_ZINC, 2, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(Items.DEEPSLATE, 1, DataComponentPatch.EMPTY),
+            0.25F)
+        ).save(this.output, "crushed_zinc_from_crushing_deepslate_zinc_ore");
+
+        CrusherRecipeBuilder.create(
+            Ingredient.of(ModItems.KIMBERLITE_ZINC_ORE_ITEM),
+            new CrusherOutput(new ItemStackTemplate(ModItems.CRUSHED_ZINC, 2, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(ModItems.KIMBERLITE_ITEM, 1, DataComponentPatch.EMPTY),
+            0.25F)
+        ).save(this.output, "crushed_zinc_from_crushing_kimberlite_zinc_ore");
+
+        // Crushed cobalt
+        CrusherRecipeBuilder.create(
+            Ingredient.of(ModItems.COBALT_ORE_ITEM),
+            new CrusherOutput(new ItemStackTemplate(ModItems.CRUSHED_COBALT, 2, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(Items.COBBLESTONE, 1, DataComponentPatch.EMPTY),
+            0.25F)
+        ).save(this.output, "crushed_cobalt_from_crushing_cobalt_ore");
+
+        CrusherRecipeBuilder.create(
+            Ingredient.of(ModItems.DEEPSLATE_COBALT_ORE_ITEM),
+            new CrusherOutput(new ItemStackTemplate(ModItems.CRUSHED_COBALT, 2, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(Items.DEEPSLATE, 1, DataComponentPatch.EMPTY),
+            0.25F)
+        ).save(this.output, "crushed_cobalt_from_crushing_deepslate_cobalt_ore");
+
+        CrusherRecipeBuilder.create(
+            Ingredient.of(ModItems.KIMBERLITE_COBALT_ORE_ITEM),
+            new CrusherOutput(new ItemStackTemplate(ModItems.CRUSHED_COBALT, 2, DataComponentPatch.EMPTY),
+            1.0F),
+            new CrusherOutput(new ItemStackTemplate(ModItems.KIMBERLITE_ITEM, 1, DataComponentPatch.EMPTY),
+            0.25F)
+        ).save(this.output, "crushed_cobalt_from_crushing_kimberlite_cobalt_ore");
+
     }
 
     @EventBusSubscriber(modid = DeltaV.MODID, value = Dist.CLIENT)
